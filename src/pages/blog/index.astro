@@ -16,7 +16,7 @@ const sorted = posts.sort((a, b) => {
       <li>
         <a href={`/blog/${post.id}`}>{post.data.title}</a>
         <span class="post-date">
-          {post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+          {post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}
         </span>
       </li>
     ))}

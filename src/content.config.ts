@@ -8,7 +8,12 @@ const blogCollection = defineCollection({
 
 const notesCollection = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/notes' }),
-  schema: z.object({ title: z.string(), tocDepth: z.number().optional().default(3) }),
+  schema: z.object({
+    title: z.string(),
+    tocDepth: z.number().optional().default(3),
+    initial_date: z.date(),
+    update_date: z.date(),
+  }),
 });
 
 export const collections = { blog: blogCollection, notes: notesCollection };

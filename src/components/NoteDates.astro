@@ -1,0 +1,13 @@
+---
+interface Props {
+  initialDate: Date;
+  updateDate: Date;
+}
+const { initialDate, updateDate } = Astro.props;
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const updated = updateDate.getTime() !== initialDate.getTime();
+---
+<span class="note-dates">
+  {updated ? 'Initial publication:' : 'Published on:'} {fmt(initialDate)}{updated ? <span set:html={` &nbsp;&frasl;&nbsp; last revision: ${fmt(updateDate)}`} /> : ''}
+</span>

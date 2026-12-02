@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import NoteDates from '../../components/NoteDates.astro';
 import { getCollection } from 'astro:content';
 import { TitleCaser } from '@danielhaim/titlecaser';
 
@@ -19,7 +20,7 @@ const sectionNames = Object.keys(sections).sort();
 const sectionTitle = (s) => titleCaser.toTitleCase(s.split(/[_-]/).join(' '));
 for (const name of sectionNames) sections[name].sort((a, b) => a.id.localeCompare(b.id));
 ---
-<BaseLayout title="Notes">
+<BaseLayout title="Notes" extraCss={["/styles/notes.css"]}>
   <h1>Notes</h1>
   <p>Random technical notes and scripts.</p>
   {sectionNames.map((name) => (
@@ -29,6 +30,7 @@ for (const name of sectionNames) sections[name].sort((a, b) => a.id.localeCompar
         {sections[name].map((note) => (
           <li>
             <a href={`/notes/${note.id}`}>{note.data.title}</a>
+            <NoteDates initialDate={note.data.initial_date} updateDate={note.data.update_date} />
           </li>
         ))}
       </ul>

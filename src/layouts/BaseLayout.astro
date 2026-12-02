@@ -5,9 +5,10 @@ import oloQrImage from '../../public/assets/olo_qr.png';
 interface Props {
   title: string;
   description?: string;
+  extraCss?: string[];
 }
 
-const { title, description = "Aleksander Adamowski. Professional electronic brain surgeon." } = Astro.props;
+const { title, description = "Aleksander Adamowski. Professional electronic brain surgeon.", extraCss = [] } = Astro.props;
 
 // Header title truncation: titles at or below TRUNCATE_ABOVE are shown in full;
 // longer ones are cut at a word boundary so the visible text (including the
@@ -45,6 +46,7 @@ const displayTitle = truncateTitle(title);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="/styles/global.css" />
     <link rel="stylesheet" href="/styles/math.css" />
+    {extraCss.map((href) => <link rel="stylesheet" href={href} />)}
     <script is:inline>
       (function () {
         const stored = localStorage.getItem('theme');

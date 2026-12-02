@@ -1,0 +1,23 @@
+/* Notes-specific styles (loaded only on /notes pages).
+   Site-wide styles live in global.css; shared math/figure tokens in math.css. */
+
+/* Explainer hero (kicker/lede/keybox) top padding, scoped to the .px wrapper. */
+.px .hero { padding: 8px 0 8px; }
+
+/* Notes dates (initial publication / last revision) */
+.note-dates {
+  display: block;
+  font-size: 0.85em;
+  color: var(--color-muted);
+  margin-bottom: 1em;
+}
+
+/* Notes list (index page) */
+.notes-list {
+  list-style: none;
+  padding: 0;
+}
+
+.notes-list li {
+  margin-bottom: 0.5em;
+}

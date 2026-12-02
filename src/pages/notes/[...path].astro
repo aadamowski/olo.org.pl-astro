@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import NoteDates from '../../components/NoteDates.astro';
 import PerNoteTOC from '../../components/PerNoteTOC.astro';
 import { getCollection, getEntry, render } from 'astro:content';
 
@@ -14,9 +15,10 @@ const { path } = Astro.params;
 const note = await getEntry('notes', path);
 const { Content } = await render(note);
 ---
-<BaseLayout title={`${note.data.title}`}>
+<BaseLayout title={`${note.data.title}`} extraCss={["/styles/notes.css"]}>
   <article>
     <h1>{note.data.title}</h1>
+    <NoteDates initialDate={note.data.initial_date} updateDate={note.data.update_date} />
     <!-- Per-note configurable Table of Contents -->
     <PerNoteTOC frontmatter={note.data} />
     <Content />
