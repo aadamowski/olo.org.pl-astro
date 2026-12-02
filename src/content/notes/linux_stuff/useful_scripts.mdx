@@ -1,11 +1,11 @@
 ---
-tocDepth: 2
+tocDepth: 3
 title: "Useful Scripts"
 initial_date: 2021-01-18
 update_date: 2021-09-17
 ---
 
-# POSIX systems
+## POSIX systems
 
 Scripts in bourne shell/bash, Python, Perl etc.
 
@@ -13,10 +13,10 @@ Obviously, some may work on non-POSIX systems but it's not guaranteed.
 
 See also: [https://github.com/aadamowski/scripts](https://github.com/aadamowski/scripts)
 
-## OpenSSL
+### OpenSSL
 
 
-### ssl_check_expiry_date.sh
+#### ssl_check_expiry_date.sh
 
 
 ```
@@ -35,7 +35,7 @@ print "\n";
 
 
 
-### tls_smtp_check_expiry_date.sh
+#### tls_smtp_check_expiry_date.sh
 
 
 ```
@@ -54,7 +54,7 @@ print "\n";
 
 
 
-### ssl_warn_expiry_date.sh
+#### ssl_warn_expiry_date.sh
 
 
 ```
@@ -78,7 +78,7 @@ if (\$timediff < 3600*24*31) {
 
 
 
-### Use s_client with SNI
+#### Use s_client with SNI
 
 
 ```
@@ -87,7 +87,7 @@ openssl s_client -connect host:port -servername fqdn
 
 
 
-### verify_aster_eFaktura.sh
+#### verify_aster_eFaktura.sh
 
 
 ```
@@ -97,7 +97,7 @@ openssl smime -verify -inform DER -noverify -out /dev/null -in "$1.sig" -content
 
 
 
-### Convert x.509 certificate to CSR
+#### Convert x.509 certificate to CSR
 
 
 ```
@@ -106,7 +106,7 @@ openssl x509 -x509toreq -in CERT.pem -signkey PRIVKEY.pem
 
 
 
-### reflow_PEM.pl
+#### reflow_PEM.pl
 
 
 ```
@@ -120,7 +120,7 @@ s/([^\n]{64})/$1\n/g'
 ^ That's for the cases wher PEM-encoded data got all its linebreaks removed and e.g. openssl tools refuse to parse it with
 
 
-### ssl-redirect.pl
+#### ssl-redirect.pl
 
 
 ```
@@ -159,7 +159,7 @@ EOD
 
 
 
-### ssl_client.sh
+#### ssl_client.sh
 
 
 ```
@@ -168,7 +168,7 @@ openssl s_client -CApath /etc/ssl/cacerts/ -connect $@
 
 
 
-### tls_smtp_client.sh
+#### tls_smtp_client.sh
 
 
 ```
@@ -183,7 +183,7 @@ fi
 
 
 
-### openssl_cat_PKCS12
+#### openssl_cat_PKCS12
 
 
 ```
@@ -193,7 +193,7 @@ openssl pkcs12 -info -nodes -in "$1"
 
 
 
-### hexdump2asn1parse.sh
+#### hexdump2asn1parse.sh
 
 Read and parse a hexdump of DER-encoded ASN.1 structure:
 
@@ -205,10 +205,10 @@ xxd -r -p < $1 | openssl asn1parse -inform DER
 
 
 
-## GIT
+### GIT
 
 
-### Git relative diff alias
+#### Git relative diff alias
 
 
 ```
@@ -217,7 +217,7 @@ git config --global alias.d 'diff --no-prefix --relative'
 
 
 
-### List branches and remote upstreams they track
+#### List branches and remote upstreams they track
 
 
 ```
@@ -226,7 +226,7 @@ git for-each-ref refs/heads --format='%(refname:short) %(upstream:short)'
 
 
 
-### Sum blob sizes introduced by commit
+#### Sum blob sizes introduced by commit
 
 
 ```
@@ -249,7 +249,7 @@ commitid=$1
 
 
 
-### Sort branches by last commit timestamp
+#### Sort branches by last commit timestamp
 
 
 ```
@@ -258,10 +258,10 @@ git for-each-ref --sort=-committerdate refs/
 
 
 
-## Mercurial
+### Mercurial
 
 
-### hg_log_raw_messages.sh
+#### hg_log_raw_messages.sh
 
 
 ```
@@ -270,7 +270,7 @@ hg log --template '{desc}\n--------\n' "$@"
 
 
 
-### hgd
+#### hgd
 
 
 ```
@@ -281,9 +281,9 @@ alias hgd='hg diff --noprefix --root . --color always | less -r'
 
 
 
-## Shell & Terminal
+### Shell & Terminal
 
-### Bash aliases
+#### Bash aliases
 
 
 ```
@@ -298,13 +298,13 @@ alias mkdir_cd_curtimestamp='mkdir $(date +%F_%H_%M_%S); cd $_'
 ```
 
 
-### No-fork cat in bash
+#### No-fork cat in bash
 
 ```
 clear IFS= read -rd '' contents < /proc/self/status; echo "$contents"
 ```
 
-### Exposing shells on the network
+#### Exposing shells on the network
 
 
 ```
@@ -327,9 +327,9 @@ socat file:tty,raw,echo=0 tcp6-connect:<remoteaddr>:1337
 
 
 
-## SSH & Network Tools
+### SSH & Network Tools
 
-### sshping.sh
+#### sshping.sh
 
 ```
 #!/bin/sh
@@ -338,7 +338,7 @@ while true; do nc -zvw 1 "$1" 22; sleep 0.5; done;
 ```
 
 
-### httrack-mirror_website.sh
+#### httrack-mirror_website.sh
 
 
 ```
@@ -348,7 +348,7 @@ httrack "$@" -j -%P -w -n -b1 -%h -%k -%B -C1 -P stacja.amarczuk:8080
 
 
 
-### lookup_IP_country.sh
+#### lookup_IP_country.sh
 
 
 ```
@@ -366,7 +366,7 @@ host -t TXT "${rev_ip_addr}.cc.iploc.org" | perl -pe 's/^[0-9.]+\.cc\.iploc\.org
 
 
 
-### ss_list_listening_sockets.sh
+#### ss_list_listening_sockets.sh
 
 List listening TCP sockets for selected port numbers:
 
@@ -394,7 +394,7 @@ ss -tlnup "$filter"
 
 
 
-### pid_listening_on_tcp_port.sh
+#### pid_listening_on_tcp_port.sh
 
 
 ```
@@ -405,16 +405,16 @@ lsof -i TCP:$port
 
 
 
-## Date & Time Utilities
+### Date & Time Utilities
 
-### Epoch timestamp to current date
+#### Epoch timestamp to current date
 
 ```
 date -d "@$1"
 ```
 
 
-### epoch2time.pl
+#### epoch2time.pl
 
 Convert UNIX epoch to human readable time:
 
@@ -438,7 +438,7 @@ print "In locale format: $localestrtime\n"
 
 
 
-### epoch2time.sh
+#### epoch2time.sh
 
 
 ```
@@ -448,7 +448,7 @@ date -d "@${1}"
 
 
 
-### epoch2time_bsd.sh
+#### epoch2time_bsd.sh
 
 
 ```
@@ -458,9 +458,9 @@ date -j -f %s "${1}"
 
 
 
-## Encoding & Decoding
+### Encoding & Decoding
 
-### base64_dec.py
+#### base64_dec.py
 
 
 ```
@@ -473,7 +473,7 @@ for line in sys.stdin.readlines():
 
 
 
-### base64_enc.py
+#### base64_enc.py
 
 
 ```
@@ -486,7 +486,7 @@ for line in sys.stdin.readlines():
 
 
 
-### base64_dec
+#### base64_dec
 
 
 ```
@@ -498,7 +498,7 @@ print MIME::Base64::decode($buf);
 
 
 
-### base64_enc
+#### base64_enc
 
 
 ```
@@ -511,7 +511,7 @@ while (read(STDIN, $buf, 60*57)) {
 
 
 
-### quoted_printable_dec
+#### quoted_printable_dec
 
 
 ```
@@ -523,7 +523,7 @@ print decode_qp($buf);
 
 
 
-### quoted_printable_enc
+#### quoted_printable_enc
 
 
 ```
@@ -536,7 +536,7 @@ while (read(STDIN, $buf, 60*57)) {
 
 
 
-### url_encode.pl
+#### url_encode.pl
 
 
 ```
@@ -546,7 +546,7 @@ s/([^A-Za-z0-9])/sprintf("%%%02X", ord($1))/seg;
 
 
 
-### url_decode.pl
+#### url_decode.pl
 
 
 ```
@@ -559,7 +559,7 @@ print "\n";
 
 
 
-### html_escape_with_entities.pl
+#### html_escape_with_entities.pl
 
 
 ```
@@ -573,7 +573,7 @@ BEGIN { use HTML::Entities; }
 
 
 
-### iconv_utf8_to_ascii_translit
+#### iconv_utf8_to_ascii_translit
 
 
 ```
@@ -582,7 +582,7 @@ iconv -f UTF-8 -t US-ASCII//TRANSLIT
 
 
 
-### encode_BCD.pl
+#### encode_BCD.pl
 
 
 ```
@@ -609,9 +609,9 @@ print "$decString\n";
 
 
 
-## Polish ID Validation & Generation
+### Polish ID Validation & Generation
 
-### check_nip.py
+#### check_nip.py
 
 
 ```
@@ -633,7 +633,7 @@ else:
 
 
 
-### generate_nip.py
+#### generate_nip.py
 
 
 ```
@@ -654,7 +654,7 @@ print ''.join(nip)
 
 
 
-### check_nrb.py
+#### check_nrb.py
 
 
 ```
@@ -687,7 +687,7 @@ else:
 
 
 
-### check_pesel.py
+#### check_pesel.py
 
 
 ```
@@ -709,7 +709,7 @@ else:
 
 
 
-### generate_pesel.py
+#### generate_pesel.py
 
 
 ```
@@ -737,7 +737,7 @@ print gen_pesel()
 
 
 
-### check_regon.py
+#### check_regon.py
 
 
 ```
@@ -772,9 +772,9 @@ else:
 
 
 
-## Luhn Algorithm
+### Luhn Algorithm
 
-### luhnCalculator.py
+#### luhnCalculator.py
 
 
 ```
@@ -815,7 +815,7 @@ while 1:
 
 
 
-### luhnCheck.py
+#### luhnCheck.py
 
 
 ```
@@ -850,9 +850,9 @@ while 1:
 
 
 
-## File & Disk Utilities
+### File & Disk Utilities
 
-### dusage_in_curdir.sh
+#### dusage_in_curdir.sh
 
 
 ```
@@ -862,7 +862,7 @@ du -xk --max-depth=1 . | sort -n
 
 
 
-### reread_partition_table_blockdev.sh
+#### reread_partition_table_blockdev.sh
 
 
 ```
@@ -872,7 +872,7 @@ blockdev --rereadpt "$1"
 
 
 
-### scsi_rescan_bus.sh
+#### scsi_rescan_bus.sh
 
 
 ```
@@ -884,7 +884,7 @@ echo "- - -" > /sys/class/scsi_host/host${host_number}/scan
 
 
 
-### do_postmark_tests.sh
+#### do_postmark_tests.sh
 
 
 ```
@@ -957,9 +957,9 @@ done
 
 
 
-## Backup Scripts
+### Backup Scripts
 
-### bekap
+#### bekap
 
 
 ```
@@ -988,7 +988,7 @@ fi
 
 
 
-### bekap_in_place
+#### bekap_in_place
 
 
 ```
@@ -1017,9 +1017,9 @@ fi
 
 
 
-## Text Processing
+### Text Processing
 
-### all_pair_combinations.py
+#### all_pair_combinations.py
 
 
 ```
@@ -1035,7 +1035,7 @@ for combination in combinations:
 
 
 
-### remove_newline_at_eof.pl
+#### remove_newline_at_eof.pl
 
 
 ```
@@ -1053,9 +1053,9 @@ perl -i -pe 'chomp if eof' <filename>
 
 
 
-## Media Processing
+### Media Processing
 
-### mplayer_play_DVD_iso_image_with_subs.sh
+#### mplayer_play_DVD_iso_image_with_subs.sh
 
 
 ```
@@ -1065,7 +1065,7 @@ mplayer -sub $1 -subcp $2 -dvd-device $3 dvd://1
 
 
 
-### jpegtran_from_jpegexif.sh
+#### jpegtran_from_jpegexif.sh
 
 
 ```
@@ -1083,7 +1083,7 @@ done;
 
 
 
-### Exif_timestamps_to_file_modtime_in_curdir.py
+#### Exif_timestamps_to_file_modtime_in_curdir.py
 
 
 ```
@@ -1124,7 +1124,7 @@ if __name__ == '__main__':
 
 
 
-### amr_to_wav.sh
+#### amr_to_wav.sh
 
 
 ```
@@ -1134,7 +1134,7 @@ mplayer "$1" -ao pcm:file="$1.wav" -vc null -vo null
 
 
 
-### convert_flac_to_mp3_subtree.sh
+#### convert_flac_to_mp3_subtree.sh
 
 
 ```
@@ -1161,7 +1161,7 @@ fi
 
 
 
-### ffmpeg_transcode_avi_to_Android.sh
+#### ffmpeg_transcode_avi_to_Android.sh
 
 
 ```
@@ -1177,7 +1177,7 @@ done) | xargs -t -P 4 -L 1 ffmpeg
   
 
 
-### rename_jpg_based_on_exif_timestamp.sh
+#### rename_jpg_based_on_exif_timestamp.sh
 
 
 ```
@@ -1191,9 +1191,9 @@ done
 
 
 
-## Java & Keytool
+### Java & Keytool
 
-### keytool_add_ca_cert.sh
+#### keytool_add_ca_cert.sh
 
 
 ```
@@ -1204,7 +1204,7 @@ keytool -import -keystore /etc/java-1.5.0-sun/security/cacerts -trustcacerts -al
 
 
 
-### list PKCS#11 KeyStore
+#### list PKCS#11 KeyStore
 
 
 ```
@@ -1213,7 +1213,7 @@ keytool -v -keystore NONE -storetype PKCS11 -providerClass sun.security.pkcs11.S
 
 
 
-### list PKCS#12 KeyStore
+#### list PKCS#12 KeyStore
 
 
 ```
@@ -1222,12 +1222,12 @@ keytool -v -keystore STORE.p12 -storetype PKCS12 -list
 
 
 
-### Import PKCS#12 to JKS KeyStore
+#### Import PKCS#12 to JKS KeyStore
 
 keytool -importkeystore -srckeystore SRC.p12 -destkeystore DEST.jks -srcstoretype PKCS12 -deststoretype JKS -srcstorepass PASS1 -deststorepass PASS2
 
 
-### jboss_list_JNDI
+#### jboss_list_JNDI
 
 
 ```
@@ -1238,7 +1238,7 @@ sh /opt/jboss/bin/twiddle.sh invoke jboss:service=JNDIView list true
 Listuje zawartość JNDI.
 
 
-### jboss_scp_deploy_and_wait.sh
+#### jboss_scp_deploy_and_wait.sh
 
 
 ```
@@ -1272,9 +1272,9 @@ done;
 
 
 
-## LDAP & Active Directory
+### LDAP & Active Directory
 
-### ldap_ssha_make.py
+#### ldap_ssha_make.py
 
 
 ```
@@ -1299,7 +1299,7 @@ print makeSecret(password)
 
 
 
-### ldap_ssha_check.py
+#### ldap_ssha_check.py
 
 
 ```
@@ -1329,7 +1329,7 @@ else:
 
 
 
-### ldapsearch_get_suffixes.sh
+#### ldapsearch_get_suffixes.sh
 
 
 ```
@@ -1359,9 +1359,9 @@ fi
 
 
 
-## Process Management
+### Process Management
 
-### exec_timeout_kill.pl
+#### exec_timeout_kill.pl
 
 
 ```
@@ -1436,7 +1436,7 @@ if (defined($opt_t) && defined($ARGV[0])) {
 
 
 
-### timed-run-err
+#### timed-run-err
 
 Expect's timed-run example script forks a command and if it does not complete in a given time, kills it.
 
@@ -1461,7 +1461,7 @@ expect {
 
 
 
-### ps_backtrace.sh
+#### ps_backtrace.sh
 
 get a ps process listing for the current process and all its ancestors up to init
 
@@ -1515,7 +1515,7 @@ root           1  0.0  0.0  19280   944 ?        Ss    2014   6:44 /sbin/init
 
 
 
-### ps_descendants.sh
+#### ps_descendants.sh
 
 
 ```
@@ -1525,7 +1525,7 @@ pstree -p $1 | perl -ne 'while (/\((\d+)\)/g) { print "$sep$1"; $sep="," }'
 
 
 
-### ps_blocked_processes.sh
+#### ps_blocked_processes.sh
 
 
 ```
@@ -1535,9 +1535,9 @@ ps axr
 
 
 
-## Monitoring & Logging
+### Monitoring & Logging
 
-### input_rate_notifier.pl
+#### input_rate_notifier.pl
 
 
 ```
@@ -1587,7 +1587,7 @@ while (<STDIN>) {
 
 
 
-### monitor_logfile.pl
+#### monitor_logfile.pl
 
 
 ```
@@ -1639,9 +1639,9 @@ while (defined($line=$file->read)) {
 
 
 
-## Security & Network Tools
+### Security & Network Tools
 
-### generate_passwords_no_ambiguous_chars.sh
+#### generate_passwords_no_ambiguous_chars.sh
 
 
 ```
@@ -1650,7 +1650,7 @@ apg -M SNCL -E "O5Ss01Il:;|6b"
 
 
 
-### soap_digest_check.sh
+#### soap_digest_check.sh
 
 
 ```
@@ -1664,7 +1664,7 @@ pass=$3
 
 
 
-### ettercap_arp_sniff.sh
+#### ettercap_arp_sniff.sh
 
 
 ```
@@ -1674,9 +1674,9 @@ ettercap -Tq -M arp //
 
 
 
-## Archive & Database
+### Archive & Database
 
-### db_dump.pl - dump a Berkeley DB database
+#### db_dump.pl - dump a Berkeley DB database
 
  
 
@@ -1698,7 +1698,7 @@ untie %db;
 
 
 
-### explode_zips.sh
+#### explode_zips.sh
 
 
 ```
@@ -1738,9 +1738,9 @@ done;
 
 
 
-## File Renaming
+### File Renaming
 
-### rename_to_random.sh
+#### rename_to_random.sh
 
 
 ```
@@ -1766,7 +1766,7 @@ fi
 
 
 
-### rename_files_for_windows_fast.pl
+#### rename_files_for_windows_fast.pl
 
 
 ```
@@ -1797,7 +1797,7 @@ while (<>) {
 
 
 
-### rename_files_perl_expression.pl
+#### rename_files_perl_expression.pl
 
 
 ```
@@ -1879,9 +1879,9 @@ sub process {
 
 
 
-## Web & Browser
+### Web & Browser
 
-### chrome_bookmarks-extract_URLs.py
+#### chrome_bookmarks-extract_URLs.py
 
 Extracts URLs of all Chrome bookmarks in the specified bookmark folder (or many folders, if they collide by name). Works recursively.
 
@@ -1907,7 +1907,7 @@ for url in term_urls:
 
 
 
-### wikiconv.pl
+#### wikiconv.pl
 
 
 ```
@@ -1968,7 +1968,7 @@ print $q->end_html;
 
 
 
-### wiki_indent
+#### wiki_indent
 
 
 ```
@@ -1977,9 +1977,9 @@ alias wiki_indent="perl -e '@all=<>; @out= map {\$_ = \" \".\$_;} @all; print @o
 
 
 
-## GNU Screen
+### GNU Screen
 
-### screentitle.sh
+#### screentitle.sh
 
 GNU Screen - set titles for all current and future windows of the current screen session:
 
@@ -1992,7 +1992,7 @@ screen -X eval "at \\\# title $newtitle" "shelltitle $newtitle" "hardstatus stri
 
 
 
-### screenfitall.sh
+#### screenfitall.sh
 
 GNU Screen - fit all windows of the current session to current terminal size (e.g. after resizes):
 
@@ -2016,9 +2016,9 @@ at \# fit
 
 
 
-## Programming Utilities
+### Programming Utilities
 
-### python_compile.sh
+#### python_compile.sh
 
 
 ```
@@ -2029,7 +2029,7 @@ at \# fit
 
 
 
-### terroristize.lisp
+#### terroristize.lisp
 
 
 ```
@@ -2110,7 +2110,7 @@ at \# fit
 
 
 
-### sizeof_void.c
+#### sizeof_void.c
 
 
 ```
@@ -2177,7 +2177,7 @@ sizeof(long long) is 8
 Jak widać jedyna różnica jest w rozmiarze long-ów (model [LP64](http://en.wikipedia.org/wiki/64-bit#64-bit_data_models)) i wskaźników.
 
 
-### ctags_php
+#### ctags_php
 
 
 ```
@@ -2186,7 +2186,7 @@ ctags -R --langmap=php:+.inc *
 
 
 
-### node-reformat_JSON.js
+#### node-reformat_JSON.js
 
 
 ```
@@ -2198,7 +2198,7 @@ console.log(JSON.stringify(JSON.parse(input), null, 2));
 
 
 
-### XML Starlet
+#### XML Starlet
 
 
     Extract module identifier (groupId:artifactId) from a pom.xml file using XMLStarlet (note that the maven namespace must be assigned to a prefix):
@@ -2211,9 +2211,9 @@ console.log(JSON.stringify(JSON.parse(input), null, 2));
 
 
 
-## Miscellaneous
+### Miscellaneous
 
-### primes.sh
+#### primes.sh
 
 
 ```
@@ -2223,7 +2223,7 @@ console.log(JSON.stringify(JSON.parse(input), null, 2));
 
 
 
-### phl_dump_token.sh
+#### phl_dump_token.sh
 
 
 ```
@@ -2233,7 +2233,7 @@ console.log(JSON.stringify(JSON.parse(input), null, 2));
 
 
 
-### phl_object_deleter.sh
+#### phl_object_deleter.sh
 
 
 ```
@@ -2243,7 +2243,7 @@ console.log(JSON.stringify(JSON.parse(input), null, 2));
 
 
 
-### Minimal.desktop
+#### Minimal.desktop
 
 
 ```
@@ -2256,7 +2256,7 @@ Icon=/var/soft/argouml/icon/ArgoIcon512x512.png
 
 
 
-### randbetween.sh
+#### randbetween.sh
 
 Generate a random integer number between two values (not less than 0 and not greater than 32767)
 
@@ -2266,7 +2266,7 @@ echo $(( ( RANDOM % ($2 - $1 + 1 ) ) + $1 )); \
 `
 
 
-### regexp_optimizer.pl
+#### regexp_optimizer.pl
 
 
 ```
@@ -2288,15 +2288,15 @@ print "\n";
 
 
 
-# Microsoft Windows
+## Microsoft Windows
 
 PowerShell, DOS batch etc.
 
 
-## PowerShell
+### PowerShell
 
 
-### List certificates and their fingerprints
+#### List certificates and their fingerprints
 
 
 ```
@@ -2313,7 +2313,7 @@ gci -recurse cert:\CurrentUser\My | ft -wrap -Property Thumbprint,Issuer,Subject
 
 
 
-### Show private key info for certificate given by fingerprint
+#### Show private key info for certificate given by fingerprint
 
 
 ```
@@ -2348,7 +2348,7 @@ Locate the file pathname that holds the given certificate's RSA Private Key belo
 
 
 
-### Determine LDAP DN for a given Active Directory user
+#### Determine LDAP DN for a given Active Directory user
 
 
 ```
@@ -2358,7 +2358,7 @@ $searcher = New-Object System.DirectoryServices.DirectorySearcher([ADSI]''); $se
 
 
 
-### Add/update thumbnail photo in AD for a given user
+#### Add/update thumbnail photo in AD for a given user
 
 
 ```
@@ -2377,7 +2377,7 @@ $user.CommitChanges()
 
 
 
-### Dump thumbnail photos from AD to files
+#### Dump thumbnail photos from AD to files
 
 
 ```
@@ -2389,7 +2389,7 @@ foreach ($user in $adfind) { if ($user.Properties['thumbnailphoto']) { $thumbnai
 
 
 
-### Convert a file / Active Directory timestamp to Date/Time:
+#### Convert a file / Active Directory timestamp to Date/Time:
 
 
 ```
@@ -2399,7 +2399,7 @@ $timestamp=129699324000000000
 
 
 
-### Override locale for given command:
+#### Override locale for given command:
 
 
 ```
@@ -2410,7 +2410,7 @@ $timestamp=129699324000000000
 Doing it within a single line is crucial!
 
 
-### List an AD group's members
+#### List an AD group's members
 
 
 ```
@@ -2423,7 +2423,7 @@ foreach ($group in $adfind) {"============"; $group.Properties['cn']; "---------
 
 
 
-### Find an AD user by his mobile number
+#### Find an AD user by his mobile number
 
 **WARNING: slow and taxing for the AD server (due to complex, wildcarded search filter's pattern)!**
 
@@ -2438,10 +2438,10 @@ $adfind[0].Properties;
 
 
 
-# JavaScript
+## JavaScript
 
 
-## Speed up all videos on page
+### Speed up all videos on page
 
 
 ```
