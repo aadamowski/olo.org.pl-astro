@@ -2,7 +2,7 @@
 title: "Lattice-Based Cryptography"
 tocDepth: 2
 initial_date: 2026-11-05
-update_date: 2026-11-05
+update_date: 2026-12-01
 ---
 
 <style is:global>{`
@@ -109,6 +109,8 @@ update_date: 2026-11-05
 </table>
 
 <p>The lattice itself is just the set of points. The <em>basis</em> is a choice of generating vectors — and, crucially, the same lattice has infinitely many bases. Some are short and nearly perpendicular. Others are long, nearly parallel, and hide the lattice's simple structure. Everything below turns on that distinction.</p>
+
+<p><strong>Rank.</strong> The <em>rank</em> of a lattice is how many vectors a basis needs: the number of linearly independent generating vectors, which is also the dimension of the space they span. The bases above use two independent vectors (neither is a multiple of the other), so those lattices have rank 2. They are <em>full-rank</em> for the plane, because rank 2 fills the whole 2D space they live in. Swapping a good basis for a bad one, or shearing it as in Step 2, never changes the rank: every basis of the same lattice has exactly the same number of vectors, so rank is a property of the lattice, not of the chosen basis. Keep this counting meaning in mind for Step 7, where <em>module rank</em> counts groups of coordinates rather than single vectors, and the same word ends up describing a much larger lattice.</p>
 </div>
 
 ## 2 — Skewing a basis: same area, worse vectors
@@ -313,14 +315,37 @@ update_date: 2026-11-05
 ## 7 — From 2D to 3D, and then imagine 768
 
 <div class="lat">
-<p>In 3D a basis has three vectors and the lattice fills space. Rotate the view: the points are the integer combinations of three unit vectors, with two example combination vectors drawn inside: v = (2, 1, 1) in teal and w = (1, 2, 0) in gold. Notice how even in 3D, nearest-point intuition already gets slippery as points occlude each other.</p>
+<p>In 3D a basis has three vectors and the lattice fills space. Rotate the view: the points are the integer combinations of three unit vectors, with two example combination vectors drawn inside: v = (2, 1, 1) in teal and w = (1, 2, 0) in gold. Notice how even in 3D, nearest-point intuition already gets slippery as points occlude each other. In the language of Step 1, this lattice has rank 3: three independent basis vectors, spanning ordinary 3D space.</p>
+
+<h3 style="margin-top:26px">What rank means for a module lattice</h3>
+
+<p>Real schemes such as ML-KEM do not build an unstructured lattice out of hundreds of separate integer vectors. They use a <em>module lattice</em>, where the coordinates come in blocks. Each block is one element of a ring <math><mi>R</mi></math>: in ML-KEM, a polynomial whose 256 coefficients act as 256 ordinary integer coordinates at once. A vector in the scheme is a short list of such ring elements, and the <strong>module rank</strong>, written <math><mi>k</mi></math>, counts how many ring elements are in that list, equivalently, how many basis vectors the lattice needs when each basis vector is counted over the ring instead of over the integers.</p>
+
+<table class="formulas">
+<tr><th>Rank, plain lattice</th><td><math display="block"><mrow><mtext>rank</mtext><mo>(</mo><mi>L</mi><mo>)</mo><mo>=</mo><mi>dim</mi><mo>(</mo><mtext>span</mtext><mo>(</mo><mi>L</mi><mo>)</mo><mo>)</mo></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">In words: the count of linearly independent basis vectors. Rank 2 in the plane examples, rank 3 in Figure 6 below. One basis vector covers one ordinary dimension.</span></td></tr>
+<tr><th>Module vector, rank k = 3</th><td><math display="block"><mrow><mi mathvariant="bold">v</mi><mo>=</mo><mo>(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><msub><mi>v</mi><mn>2</mn></msub><mo>,</mo><msub><mi>v</mi><mn>3</mn></msub><mo>)</mo><mo>,</mo><mspace width="0.4em"/><msub><mi>v</mi><mi>i</mi></msub><mo>∈</mo><mi>R</mi></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">The list has three entries, so the module rank is k = 3. But each entry is a full ring element, not a single number: it unpacks to 256 ordinary coordinates.</span></td></tr>
+<tr><th>Total dimension</th><td><math display="block"><mrow><mi>N</mi><mo>=</mo><mi>k</mi><mo>·</mo><mi>n</mi></mrow></math><math display="block"><mrow><mi>N</mi><mo>=</mo><mn>3</mn><mo>·</mo><mn>256</mn><mo>=</mo><mn>768</mn></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">Module rank k times ring dimension n gives the ordinary integer dimension N: the size of the lattice an attacker actually faces. The second line is ML-KEM-768.</span></td></tr>
+</table>
+
+<p>So the two counts describe the same object at two different resolutions. Counted coarsely, over the ring, ML-KEM-768 has rank 3, a tiny number that keeps keys compact and arithmetic fast, because one ring operation handles a whole block of 256 coordinates at once. Counted finely, over the integers, the same lattice is 768-dimensional, and it is the fine count that sets the security, because SVP, CVP and LWE attacks scale with the total dimension. The three standard parameter sets differ only in the module rank:</p>
+
+<table class="data">
+<tr><th>Parameter set</th><th>Module rank k</th><th>Ring dimension n</th><th>Total dimension N</th></tr>
+<tr><td><strong>ML-KEM-512</strong></td><td>2</td><td>256</td><td>512</td></tr>
+<tr><td><strong>ML-KEM-768</strong></td><td>3</td><td>256</td><td>768</td></tr>
+<tr><td><strong>ML-KEM-1024</strong></td><td>4</td><td>256</td><td>1024</td></tr>
+</table>
+
+<div class="callout">
+<p><strong>Do not read rank 3 as dimension 3.</strong> In Figure 6 below, rank 3 really does mean dimension 3, because each basis vector there is a single ordinary vector. In ML-KEM-768, module rank 3 means three polynomial components, and each component unpacks to 256 ordinary coordinates. The lattice an attacker faces is 768-dimensional, not 3-dimensional.</p>
+</div>
 
 <div class="diagram">
 <svg id="lat-fig6" viewBox="0 0 560 400" role="img" aria-label="Rotating 3D lattice"></svg>
 <div class="legend">
 <span><span class="sw" style="background:var(--math-teal)"></span> v = (2, 1, 1)</span><span><span class="sw" style="background:var(--math-gold)"></span> w = (1, 2, 0)</span><span><span class="dotsw" style="background:var(--math-ink3)"></span> lattice points</span>
 </div>
-<p class="figcap"><strong>Figure 6.</strong> Now extrapolate. Real schemes do not use dimension 3, or 30. ML-KEM (Kyber-768) works in dimension 768, a module lattice of rank 3 over a ring of dimension 256. There is no picture of that lattice and no neighbourhood small enough to search: the number of nearby lattice points explodes combinatorially, and every known attack scales exponentially in the dimension. The 2D failures you caused by dragging in Figure 4 become, in 768 dimensions, an absolute wall.</p>
+<p class="figcap"><strong>Figure 6.</strong> Now extrapolate. Real schemes do not use dimension 3, or 30. ML-KEM (Kyber-768) works in dimension 768: a module lattice of module rank k = 3 over a ring of dimension 256, so the total dimension is 3 · 256 = 768, as worked out above. There is no picture of that lattice and no neighbourhood small enough to search: the number of nearby lattice points explodes combinatorially, and every known attack scales exponentially in the dimension. The 2D failures you caused by dragging in Figure 4 become, in 768 dimensions, an absolute wall.</p>
 </div>
 
 <div class="sliderbox">
@@ -335,7 +360,139 @@ update_date: 2026-11-05
 </div>
 </div>
 
-## 8 — The essential problems and the real schemes
+## 8 — Rank, unpacked: what one polynomial component really holds
+
+<div class="lat">
+<p>Step 7 defined module rank in words and in a table. This step draws it. The picture to hold in mind is a short stack of blocks on the left and a long list of ordinary numbers hiding inside each block. <strong>Rank counts the blocks.</strong> <strong>Unpacking counts the numbers inside them.</strong> The two counts answer different questions, and confusing them is the mistake the callout in Step 7 warned about.</p>
+
+<p>A module vector is a list of polynomials. For module rank <math><mi>k</mi></math>, the list has exactly <math><mi>k</mi></math> entries, and each entry is one polynomial with 256 coefficients. Written out, one component looks like this:</p>
+
+<table class="formulas">
+<tr><th>Module vector of rank k</th><td><math display="block"><mrow><mi mathvariant="bold">v</mi><mo>=</mo><mo>(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><msub><mi>v</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>v</mi><mi>k</mi></msub><mo>)</mo></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">The length of this list is the rank. Nothing else is being counted yet: not coefficients, not dimension.</span></td></tr>
+<tr><th>One polynomial component</th><td><math display="block"><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>(</mo><mi>X</mi><mo>)</mo><mo>=</mo><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo><msub><mi>a</mi><mn>1</mn></msub><mi>X</mi><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub><msup><mi>X</mi><mn>2</mn></msup><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>a</mi><mn>255</mn></msub><msup><mi>X</mi><mn>255</mn></msup></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">Each coefficient <math><msub><mi>a</mi><mi>j</mi></msub></math> is one ordinary integer coordinate, taken modulo <math><mi>q</mi><mo>=</mo><mn>3329</mn></math> in ML-KEM. The powers of <math><mi>X</mi></math> are labels for the slots: slot <math><mi>j</mi></math> holds coefficient <math><msub><mi>a</mi><mi>j</mi></msub></math>.</span></td></tr>
+<tr><th>The same component, unpacked</th><td><math display="block"><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>↦</mo><mo>(</mo><msub><mi>a</mi><mn>0</mn></msub><mo>,</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><msub><mi>a</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>a</mi><mn>255</mn></msub><mo>)</mo></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">Unpacking is only a change of view: forget the polynomial packaging and list the 256 coefficients in order. No numbers are created or lost.</span></td></tr>
+<tr><th>Total dimension after unpacking every block</th><td><math display="block"><mrow><mi>N</mi><mo>=</mo><mi>k</mi><mo>·</mo><mi>n</mi></mrow></math><math display="block"><mrow><mi>N</mi><mo>=</mo><mi>k</mi><mo>·</mo><mn>256</mn></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">Unpack all <math><mi>k</mi></math> blocks and lay their coefficient lists end to end. The flattened list has <math><mi>N</mi></math> ordinary coordinates, and <math><mi>N</mi></math> is the dimension of the lattice over the integers.</span></td></tr>
+</table>
+
+<p>Figure 7 makes both counts visible at once. The stack on the left has one block per unit of rank, so its height <em>is</em> <math><mi>k</mi></math>. The grid on the right is one block opened up: 16 rows of 16 slots, which is 256 slots in total, one for each coefficient. The strip along the bottom lays every block end to end, so its total length <em>is</em> <math><mi>N</mi></math>. Move the rank slider and watch the stack and the strip grow together while the grid stays the same size, because the ring dimension <math><mi>n</mi><mo>=</mo><mn>256</mn></math> never changes across the ML-KEM parameter sets. Click any block in the stack to unpack that component instead.</p>
+
+<div class="diagram">
+<svg id="lat-fig7" viewBox="0 0 560 430" role="img" aria-label="Module rank and polynomial unpacking: a stack of polynomial blocks, one block unpacked into 256 coefficient slots, and the flattened vector"></svg>
+<div class="legend">
+<span><span class="dotsw" style="background:var(--math-teal)"></span> polynomial blocks: click one to unpack it on the right</span><span>grid shading is schematic: position and count are what matter, not the shade</span>
+</div>
+<div class="readouts" style="padding:0 6px">
+<div class="ro">
+<b id="lat-rankK">3</b><span>Module rank k (blocks)</span>
+</div>
+<div class="ro">
+<b>256</b><span>Coefficients per block, n</span>
+</div>
+<div class="ro">
+<b id="lat-rankN">768</b><span>Total dimension N = k · n</span>
+</div>
+<div class="ro">
+<b id="lat-rankSet">ML-KEM-768</b><span>Parameter set</span>
+</div>
+</div>
+<p class="figcap"><strong>Figure 7.</strong> At the default setting, module rank <math><mi>k</mi><mo>=</mo><mn>3</mn></math>: three polynomial blocks stacked on the left. The selected block opens into the 256-slot grid on the right, arranged in 16 rows of 16 so all 256 coefficients fit on the page at once: slot 0 sits at the top left and slot 255 at the bottom right. The bottom strip is the fully unpacked vector, all three blocks laid end to end, 768 ordinary coordinates long. Raising <math><mi>k</mi></math> to 4 adds a fourth block and 256 more coordinates, giving ML-KEM-1024; lowering it to 2 removes a block, giving ML-KEM-512.</p>
+</div>
+
+<div class="sliderbox">
+<h3 id="lat-fig7Title">Figure 7: Module rank k = 3, ML-KEM-768, total dimension N = 768</h3>
+<div class="sliderrow">
+<label for="lat-rankSlider">Module rank k: add or remove a polynomial block</label><input type="range" id="lat-rankSlider" min="2" max="4" step="1" value="3" />
+</div>
+</div>
+
+<div class="readbox">
+<h3>How to read this</h3>
+<ul>
+<li><strong>Rank is the height of the stack.</strong> Count the blocks on the left and you have <math><mi>k</mi></math>. That is all rank ever counts in a module lattice.</li>
+<li><strong>Unpacking is opening one block.</strong> A polynomial is a compact package for 256 numbers. The grid shows the package opened: every cell is one coefficient, in order from <math><msub><mi>a</mi><mn>0</mn></msub></math> to <math><msub><mi>a</mi><mn>255</mn></msub></math>.</li>
+<li><strong>Total dimension is the length of the strip.</strong> Unpack every block, join the lists, and count: <math><mi>N</mi><mo>=</mo><mi>k</mi><mo>·</mo><mn>256</mn></math>. Attack algorithms face this count, not the block count.</li>
+<li><strong>Why package at all?</strong> Working block by block keeps keys short and lets one ring operation process 256 coordinates together. The packaging is an efficiency device; the security still comes from the unpacked dimension.</li>
+</ul>
+</div>
+
+<h3 style="margin-top:26px">What the polynomial view changes: addition stays, multiplication changes</h3>
+
+<p>So far this step has treated the packaging as a way of counting. It is natural to ask whether it also changes the arithmetic, and the answer splits cleanly in two. <strong>Addition does not change at all:</strong> your guess on that point is exactly right. <strong>Multiplication changes completely,</strong> and that change, not the counting, is the real reason schemes package coordinates into polynomials.</p>
+
+<table class="formulas">
+<tr><th>Addition: identical in both views</th><td><math display="block"><mrow><msub><mi>c</mi><mi>j</mi></msub><mo>=</mo><msub><mi>a</mi><mi>j</mi></msub><mo>+</mo><msub><mi>b</mi><mi>j</mi></msub><mspace width="0.4em"/><mo>(</mo><mi>mod</mi><mspace width="0.3em"/><mi>q</mi><mo>)</mo></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">If <math><mi>c</mi><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi></math>, slot <math><mi>j</mi></math> of the result uses only slot <math><mi>j</mi></math> of each input. Polynomial addition <em>is</em> elementwise vector addition, coefficient by coefficient, and subtraction and scaling by an ordinary integer work the same slotwise way. Unpack first and then add, or add first and then unpack: the list of 256 numbers is identical either way. For addition, the polynomial view is pure relabelling.</span></td></tr>
+<tr><th>Elementwise product: the plain-vector candidate</th><td><math display="block"><mrow><msub><mi>c</mi><mi>j</mi></msub><mo>=</mo><msub><mi>a</mi><mi>j</mi></msub><mo>·</mo><msub><mi>b</mi><mi>j</mi></msub></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">A bare list of numbers suggests this product, slot by slot. It is <em>not</em> the product used in the ring. Each output uses exactly one pair of inputs, so the coordinates never interact: a scheme built on it would split into 256 independent one-coordinate problems, each trivially small.</span></td></tr>
+<tr><th>Polynomial product, before reduction: convolution</th><td><math display="block"><mrow><msub><mi>c</mi><mi>k</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>+</mo><mi>j</mi><mo>=</mo><mi>k</mi></mrow></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>j</mi></msub></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">Multiplying the polynomials means collecting, for each power <math><msup><mi>X</mi><mi>k</mi></msup></math>, every pair of terms whose powers add to <math><mi>k</mi></math>. A sum of products indexed this way is called a <em>convolution</em>. Now every output coefficient is built from many input pairs, and every input coefficient spreads across many outputs: the coordinates are thoroughly mixed.</span></td></tr>
+<tr><th>Polynomial product in the ML-KEM ring: negacyclic convolution</th><td><math display="block"><mrow><msub><mi>c</mi><mi>k</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>+</mo><mi>j</mi><mo>=</mo><mi>k</mi></mrow></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>j</mi></msub><mo>−</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>+</mo><mi>j</mi><mo>=</mo><mi>k</mi><mo>+</mo><mn>256</mn></mrow></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>j</mi></msub><mspace width="0.4em"/><mo>(</mo><mi>mod</mi><mspace width="0.3em"/><mi>q</mi><mo>)</mo></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">ML-KEM works in the ring of polynomials modulo <math><msup><mi>X</mi><mn>256</mn></msup><mo>+</mo><mn>1</mn></math>, which imposes the rule <math><msup><mi>X</mi><mn>256</mn></msup><mo>=</mo><mo>−</mo><mn>1</mn></math>. A raw product has degrees up to 510; every term of degree 256 or more wraps back onto a low slot, and because of the minus sign it lands <em>subtracted</em>. A convolution with this signed wrap is called <em>negacyclic</em> (the variant modulo <math><msup><mi>X</mi><mi>n</mi></msup><mo>−</mo><mn>1</mn></math>, where wrapped terms land added, is called cyclic). The second sum is exactly those wrapped terms.</span></td></tr>
+</table>
+
+<p>A toy version with ring dimension <math><mi>n</mi><mo>=</mo><mn>4</mn></math> instead of 256 makes the mechanics checkable by hand. The wrap rule is now <math><msup><mi>X</mi><mn>4</mn></msup><mo>=</mo><mo>−</mo><mn>1</mn></math>, and everything else is the same:</p>
+
+<table class="formulas">
+<tr><th>The two factors (toy ring, n = 4)</th><td><math display="block"><mrow><mi>a</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><mi>X</mi><mo>+</mo><msup><mi>X</mi><mn>3</mn></msup></mrow></math><math display="block"><mrow><mi>b</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>=</mo><mn>3</mn><mo>+</mo><mi>X</mi><mo>+</mo><msup><mi>X</mi><mn>2</mn></msup></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">As coefficient lists: <math><mi>a</mi><mo>=</mo><mo>(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>)</mo></math> and <math><mi>b</mi><mo>=</mo><mo>(</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>)</mo></math>. The zero is the missing <math><msup><mi>X</mi><mn>2</mn></msup></math> coefficient of <math><mi>a</mi></math>.</span></td></tr>
+<tr><th>Ordinary product, before reduction</th><td><math display="block"><mrow><mi>a</mi><mo>(</mo><mi>X</mi><mo>)</mo><mi>b</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>=</mo><mn>3</mn><mo>+</mo><mn>7</mn><mi>X</mi><mo>+</mo><mn>3</mn><msup><mi>X</mi><mn>2</mn></msup><mo>+</mo><mn>5</mn><msup><mi>X</mi><mn>3</mn></msup><mo>+</mo><msup><mi>X</mi><mn>4</mn></msup><mo>+</mo><msup><mi>X</mi><mn>5</mn></msup></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">Each coefficient is a convolution sum. For example, the coefficient of <math><mi>X</mi></math> collects the pairs whose indices add to 1: <math><mrow><mn>1</mn><mo>·</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>·</mo><mn>3</mn><mo>=</mo><mn>7</mn></mrow></math>.</span></td></tr>
+<tr><th>After reduction by the rule <math><msup><mi>X</mi><mn>4</mn></msup><mo>=</mo><mo>−</mo><mn>1</mn></math></th><td><math display="block"><mrow><mi>a</mi><mo>(</mo><mi>X</mi><mo>)</mo><mi>b</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>=</mo><mn>2</mn><mo>+</mo><mn>6</mn><mi>X</mi><mo>+</mo><mn>3</mn><msup><mi>X</mi><mn>2</mn></msup><mo>+</mo><mn>5</mn><msup><mi>X</mi><mn>3</mn></msup></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">The <math><msup><mi>X</mi><mn>4</mn></msup></math> term folds onto the constant slot, negated: <math><mrow><mn>3</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>2</mn></mrow></math>. The <math><msup><mi>X</mi><mn>5</mn></msup></math> term folds onto the <math><mi>X</mi></math> slot, negated: <math><mrow><mn>7</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>6</mn></mrow></math>. The <math><msup><mi>X</mi><mn>2</mn></msup></math> slot would receive the <math><msup><mi>X</mi><mn>6</mn></msup></math> term, whose coefficient is 0: <math><mrow><mn>3</mn><mo>−</mo><mn>0</mn><mo>=</mo><mn>3</mn></mrow></math>. Nothing wraps onto the <math><msup><mi>X</mi><mn>3</mn></msup></math> slot, so 5 stands. Result as a list: <math><mo>(</mo><mn>2</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo>)</mo></math>.</span></td></tr>
+<tr><th>Elementwise product, for contrast</th><td><math display="block"><mrow><mo>(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>)</mo><mo>∘</mo><mo>(</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>)</mo><mo>=</mo><mo>(</mo><mn>3</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>)</mo></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">The symbol ∘ marks the elementwise product. Not one coefficient agrees with the ring product <math><mo>(</mo><mn>2</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo>)</mo></math>: same two inputs, same addition, entirely different multiplication.</span></td></tr>
+</table>
+
+<p><strong>So is matrix multiplication involved?</strong> Yes, twice over, but never with a generic matrix that has to be stored entry by entry. The first level sits inside a single block. Fix the polynomial <math><mi>a</mi></math> and multiply every <math><mi>b</mi></math> by it: the negacyclic convolution formulas are linear in the coefficients of <math><mi>b</mi></math>, so the whole operation is one matrix times the coefficient vector of <math><mi>b</mi></math>. The matrix is called a <em>negacyclic matrix</em>: every entry is one of the coefficients of <math><mi>a</mi></math> or its negative, each row is the row above shifted by one slot, and the entries that wrap around the end reappear negated. Figure 8 draws it next to the elementwise product.</p>
+
+<div class="diagram">
+<svg viewBox="0 0 560 276" role="img" aria-label="Two multiplication matrices compared: a diagonal matrix for the elementwise product, and a full negacyclic matrix for one polynomial product">
+<text x="138" y="26" font-size="13.5" font-weight="700" text-anchor="middle">Elementwise product</text>
+<text x="418" y="26" font-size="13.5" font-weight="700" text-anchor="middle">One polynomial product</text>
+<g>
+<rect x="70" y="46" width="34" height="34" fill="var(--math-teal)" opacity="0.5" stroke="var(--math-line)"/><rect x="104" y="46" width="34" height="34" fill="var(--color-code-bg)" stroke="var(--math-line)"/><rect x="138" y="46" width="34" height="34" fill="var(--color-code-bg)" stroke="var(--math-line)"/><rect x="172" y="46" width="34" height="34" fill="var(--color-code-bg)" stroke="var(--math-line)"/>
+<rect x="70" y="80" width="34" height="34" fill="var(--color-code-bg)" stroke="var(--math-line)"/><rect x="104" y="80" width="34" height="34" fill="var(--math-teal)" opacity="0.5" stroke="var(--math-line)"/><rect x="138" y="80" width="34" height="34" fill="var(--color-code-bg)" stroke="var(--math-line)"/><rect x="172" y="80" width="34" height="34" fill="var(--color-code-bg)" stroke="var(--math-line)"/>
+<rect x="70" y="114" width="34" height="34" fill="var(--color-code-bg)" stroke="var(--math-line)"/><rect x="104" y="114" width="34" height="34" fill="var(--color-code-bg)" stroke="var(--math-line)"/><rect x="138" y="114" width="34" height="34" fill="var(--math-teal)" opacity="0.5" stroke="var(--math-line)"/><rect x="172" y="114" width="34" height="34" fill="var(--color-code-bg)" stroke="var(--math-line)"/>
+<rect x="70" y="148" width="34" height="34" fill="var(--color-code-bg)" stroke="var(--math-line)"/><rect x="104" y="148" width="34" height="34" fill="var(--color-code-bg)" stroke="var(--math-line)"/><rect x="138" y="148" width="34" height="34" fill="var(--color-code-bg)" stroke="var(--math-line)"/><rect x="172" y="148" width="34" height="34" fill="var(--math-teal)" opacity="0.5" stroke="var(--math-line)"/>
+<text x="87" y="68" font-size="12" font-weight="600" text-anchor="middle">a0</text><text x="121" y="68" font-size="11" text-anchor="middle" style="fill:var(--math-ink3)">0</text><text x="155" y="68" font-size="11" text-anchor="middle" style="fill:var(--math-ink3)">0</text><text x="189" y="68" font-size="11" text-anchor="middle" style="fill:var(--math-ink3)">0</text>
+<text x="87" y="102" font-size="11" text-anchor="middle" style="fill:var(--math-ink3)">0</text><text x="121" y="102" font-size="12" font-weight="600" text-anchor="middle">a1</text><text x="155" y="102" font-size="11" text-anchor="middle" style="fill:var(--math-ink3)">0</text><text x="189" y="102" font-size="11" text-anchor="middle" style="fill:var(--math-ink3)">0</text>
+<text x="87" y="136" font-size="11" text-anchor="middle" style="fill:var(--math-ink3)">0</text><text x="121" y="136" font-size="11" text-anchor="middle" style="fill:var(--math-ink3)">0</text><text x="155" y="136" font-size="12" font-weight="600" text-anchor="middle">a2</text><text x="189" y="136" font-size="11" text-anchor="middle" style="fill:var(--math-ink3)">0</text>
+<text x="87" y="170" font-size="11" text-anchor="middle" style="fill:var(--math-ink3)">0</text><text x="121" y="170" font-size="11" text-anchor="middle" style="fill:var(--math-ink3)">0</text><text x="155" y="170" font-size="11" text-anchor="middle" style="fill:var(--math-ink3)">0</text><text x="189" y="170" font-size="12" font-weight="600" text-anchor="middle">a3</text>
+</g>
+<g>
+<rect x="350" y="46" width="34" height="34" fill="var(--math-teal)" opacity="0.28" stroke="var(--math-line)"/><rect x="384" y="46" width="34" height="34" fill="var(--math-orange)" opacity="0.3" stroke="var(--math-line)"/><rect x="418" y="46" width="34" height="34" fill="var(--math-orange)" opacity="0.3" stroke="var(--math-line)"/><rect x="452" y="46" width="34" height="34" fill="var(--math-orange)" opacity="0.3" stroke="var(--math-line)"/>
+<rect x="350" y="80" width="34" height="34" fill="var(--math-teal)" opacity="0.28" stroke="var(--math-line)"/><rect x="384" y="80" width="34" height="34" fill="var(--math-teal)" opacity="0.28" stroke="var(--math-line)"/><rect x="418" y="80" width="34" height="34" fill="var(--math-orange)" opacity="0.3" stroke="var(--math-line)"/><rect x="452" y="80" width="34" height="34" fill="var(--math-orange)" opacity="0.3" stroke="var(--math-line)"/>
+<rect x="350" y="114" width="34" height="34" fill="var(--math-teal)" opacity="0.28" stroke="var(--math-line)"/><rect x="384" y="114" width="34" height="34" fill="var(--math-teal)" opacity="0.28" stroke="var(--math-line)"/><rect x="418" y="114" width="34" height="34" fill="var(--math-teal)" opacity="0.28" stroke="var(--math-line)"/><rect x="452" y="114" width="34" height="34" fill="var(--math-orange)" opacity="0.3" stroke="var(--math-line)"/>
+<rect x="350" y="148" width="34" height="34" fill="var(--math-teal)" opacity="0.28" stroke="var(--math-line)"/><rect x="384" y="148" width="34" height="34" fill="var(--math-teal)" opacity="0.28" stroke="var(--math-line)"/><rect x="418" y="148" width="34" height="34" fill="var(--math-teal)" opacity="0.28" stroke="var(--math-line)"/><rect x="452" y="148" width="34" height="34" fill="var(--math-teal)" opacity="0.28" stroke="var(--math-line)"/>
+<text x="367" y="68" font-size="11.5" font-weight="600" text-anchor="middle">a0</text><text x="401" y="68" font-size="11.5" font-weight="600" text-anchor="middle">−a3</text><text x="435" y="68" font-size="11.5" font-weight="600" text-anchor="middle">−a2</text><text x="469" y="68" font-size="11.5" font-weight="600" text-anchor="middle">−a1</text>
+<text x="367" y="102" font-size="11.5" font-weight="600" text-anchor="middle">a1</text><text x="401" y="102" font-size="11.5" font-weight="600" text-anchor="middle">a0</text><text x="435" y="102" font-size="11.5" font-weight="600" text-anchor="middle">−a3</text><text x="469" y="102" font-size="11.5" font-weight="600" text-anchor="middle">−a2</text>
+<text x="367" y="136" font-size="11.5" font-weight="600" text-anchor="middle">a2</text><text x="401" y="136" font-size="11.5" font-weight="600" text-anchor="middle">a1</text><text x="435" y="136" font-size="11.5" font-weight="600" text-anchor="middle">a0</text><text x="469" y="136" font-size="11.5" font-weight="600" text-anchor="middle">−a3</text>
+<text x="367" y="170" font-size="11.5" font-weight="600" text-anchor="middle">a3</text><text x="401" y="170" font-size="11.5" font-weight="600" text-anchor="middle">a2</text><text x="435" y="170" font-size="11.5" font-weight="600" text-anchor="middle">a1</text><text x="469" y="170" font-size="11.5" font-weight="600" text-anchor="middle">a0</text>
+</g>
+<text x="138" y="206" font-size="11.5" text-anchor="middle" style="fill:var(--math-ink2)">diagonal matrix: 4 nonzero entries, no mixing</text>
+<text x="418" y="206" font-size="11.5" text-anchor="middle" style="fill:var(--math-ink2)">negacyclic matrix: 16 entries, only 4 free numbers</text>
+<text x="280" y="238" font-size="12" text-anchor="middle" style="fill:var(--math-ink2)">Both matrices multiply the same coefficient vector b. Only the right one mixes its coordinates.</text>
+<text x="280" y="260" font-size="12" text-anchor="middle" style="fill:var(--math-ink2)">At n = 256 the right panel is a 256 by 256 matrix fixed entirely by the 256 coefficients of a.</text>
+</svg>
+<p class="figcap"><strong>Figure 8.</strong> The two multiplications written as matrices, at the toy size <math><mi>n</mi><mo>=</mo><mn>4</mn></math>, using the same <math><mi>a</mi></math> as the worked example. Left: multiplying by <math><mi>a</mi></math> elementwise is a diagonal matrix, so output slot <math><mi>j</mi></math> is built from input slot <math><mi>j</mi></math> alone. Right: the negacyclic matrix of one polynomial multiplication. Teal entries are direct convolution terms; orange entries are the wrapped terms, negated because the toy rule is <math><msup><mi>X</mi><mn>4</mn></msup><mo>=</mo><mo>−</mo><mn>1</mn></math> (in ML-KEM, <math><msup><mi>X</mi><mn>256</mn></msup><mo>=</mo><mo>−</mo><mn>1</mn></math>). Every row mixes all four inputs, yet the whole matrix is fixed by 4 numbers.</p>
+</div>
+
+<table class="formulas">
+<tr><th>One polynomial product, written as a matrix (toy case)</th><td><math display="block"><mrow><msub><mi>M</mi><mi>a</mi></msub><mo>=</mo><mo>[</mo><mtable><mtr><mtd><msub><mi>a</mi><mn>0</mn></msub></mtd><mtd><mrow><mo>−</mo><msub><mi>a</mi><mn>3</mn></msub></mrow></mtd><mtd><mrow><mo>−</mo><msub><mi>a</mi><mn>2</mn></msub></mrow></mtd><mtd><mrow><mo>−</mo><msub><mi>a</mi><mn>1</mn></msub></mrow></mtd></mtr><mtr><mtd><msub><mi>a</mi><mn>1</mn></msub></mtd><mtd><msub><mi>a</mi><mn>0</mn></msub></mtd><mtd><mrow><mo>−</mo><msub><mi>a</mi><mn>3</mn></msub></mrow></mtd><mtd><mrow><mo>−</mo><msub><mi>a</mi><mn>2</mn></msub></mrow></mtd></mtr><mtr><mtd><msub><mi>a</mi><mn>2</mn></msub></mtd><mtd><msub><mi>a</mi><mn>1</mn></msub></mtd><mtd><msub><mi>a</mi><mn>0</mn></msub></mtd><mtd><mrow><mo>−</mo><msub><mi>a</mi><mn>3</mn></msub></mrow></mtd></mtr><mtr><mtd><msub><mi>a</mi><mn>3</mn></msub></mtd><mtd><msub><mi>a</mi><mn>2</mn></msub></mtd><mtd><msub><mi>a</mi><mn>1</mn></msub></mtd><mtd><msub><mi>a</mi><mn>0</mn></msub></mtd></mtr></mtable><mo>]</mo></mrow></math><math display="block"><mrow><msub><mi>M</mi><mi>a</mi></msub><mo>·</mo><mo>(</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>)</mo><mo>=</mo><mo>(</mo><mn>2</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo>)</mo></mrow></math><span style="font-size:.9rem;color:var(--math-ink2)">The second line is a check: this matrix times the coefficient vector of <math><mi>b</mi></math> returns exactly the ring product computed above. Convolution and this matrix multiplication are the same operation in two notations. At <math><mi>n</mi><mo>=</mo><mn>256</mn></math> the matrix has <math><mrow><mn>256</mn><mo>·</mo><mn>256</mn><mo>=</mo><mn>65,536</mn></mrow></math> entries, but all of them are determined by the 256 coefficients of <math><mi>a</mi></math>. A matrix whose entries are so heavily repeated and sign-flipped in a fixed pattern is called <em>structured</em>, and structure is what makes the operation cheap to store.</span></td></tr>
+</table>
+
+<p>The second level of matrix multiplication sits across the blocks. The computation that hides the secret in Step 6, now with polynomial entries, is <math><mrow><mi mathvariant="bold">b</mi><mo>=</mo><mi mathvariant="bold">A</mi><mi mathvariant="bold">s</mi><mo>+</mo><mi mathvariant="bold">e</mi></mrow></math>, where <math><mi mathvariant="bold">A</mi></math> is a <math><mi>k</mi></math> by <math><mi>k</mi></math> matrix whose entries are polynomials, and <math><mi mathvariant="bold">s</mi></math> and <math><mi mathvariant="bold">e</mi></math> are vectors of polynomials. Each entry of the result is a sum of <math><mi>k</mi></math> polynomial products, added coefficientwise. Unpack everything and this is one ordinary integer matrix times a vector of length <math><mi>N</mi></math>: the big matrix is a grid of <math><mi>k</mi></math> by <math><mi>k</mi></math> negacyclic blocks. The four ways of multiplying, side by side:</p>
+
+<table class="data">
+<tr><th>Way of multiplying</th><th>One output coefficient is</th><th>Coordinate mixing</th><th>Storage at ML-KEM-768 scale</th></tr>
+<tr><td><strong>Elementwise product</strong> of two plain vectors</td><td><math><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>·</mo><msub><mi>b</mi><mi>j</mi></msub></mrow></math>: a single product</td><td>None: output <math><mi>j</mi></math> sees only input slot <math><mi>j</mi></math></td><td>No matrix at all, and no mixing to show for it</td></tr>
+<tr><td><strong>Generic matrix times vector</strong> (plain LWE, as in Step 6)</td><td>One matrix row dotted with the whole vector: a sum of <math><mi>N</mi></math> products</td><td>Full, with no pattern: every output mixes every input independently</td><td><math><mrow><mn>768</mn><mo>·</mo><mn>768</mn><mo>=</mo><mn>589,824</mn></mrow></math> entries for one matrix</td></tr>
+<tr><td><strong>One polynomial product</strong> in the ring</td><td>A negacyclic convolution: a sum of 256 products, wrapped terms subtracted</td><td>Full within one block: every output coefficient mixes all 256 inputs of that block</td><td>256 coefficients, which fix all 65,536 entries of the negacyclic matrix</td></tr>
+<tr><td><strong>Matrix of polynomials times vector of polynomials</strong> (module LWE, ML-KEM)</td><td>A sum of <math><mi>k</mi></math> polynomial products: 3 convolutions added when <math><mi>k</mi><mo>=</mo><mn>3</mn></math></td><td>Full across all 768 coordinates, channelled through the block structure</td><td><math><mrow><mn>9</mn><mo>·</mo><mn>256</mn><mo>=</mo><mn>2,304</mn></mrow></math> coefficients for the whole matrix: 256 times fewer than the generic matrix, and in ML-KEM regenerated from a 32-byte seed in the public key rather than stored</td></tr>
+</table>
+
+<p><strong>Computing it fast.</strong> Written out naively, one convolution costs <math><mrow><mn>256</mn><mo>·</mo><mn>256</mn><mo>=</mo><mn>65,536</mn></mrow></math> coefficient multiplications, the same count as an unstructured matrix product of that size: at this level the win is storage, not speed. The speed comes from the Number Theoretic Transform (NTT), the modular-arithmetic analogue of the Fast Fourier Transform. It rewrites both polynomials in a transform domain where the single large convolution breaks into many small independent multiplications, then transforms the result back, at a cost growing like <math><mrow><mi>n</mi><mo>·</mo><mi>log</mi><mspace width="0.2em"/><mi>n</mi></mrow></math> rather than <math><msup><mi>n</mi><mn>2</mn></msup></math>. Implementations of ML-KEM spend most of their arithmetic inside this transform.</p>
+
+<p><strong>Why the mixing matters.</strong> Because every output coefficient of a ring product depends on all 256 coefficients of both factors, a secret or an error placed in one block is smeared across the whole block by a single multiplication: no coordinate can be isolated and attacked on its own, which is exactly the coupling that plain LWE buys with its huge generic matrix. The polynomial packaging buys the same coupling with a structured matrix instead. That structure is an extra algebraic assumption beyond plain LWE, which is why ML-KEM sits in the middle of the spectrum: plain LWE has no structure and enormous keys, Ring-LWE is the single-block case <math><mi>k</mi><mo>=</mo><mn>1</mn></math> with maximal structure and the smallest keys, and Module-LWE with <math><mi>k</mi><mo>=</mo><mn>2</mn></math>, 3, or 4 keeps most of the compactness while relying on less structure.</p>
+
+<div class="callout">
+<p><strong>The one-line summary of this step.</strong> Rank <math><mi>k</mi><mo>=</mo><mn>3</mn></math> describes the packaged view: 3 polynomials. Dimension <math><mi>N</mi><mo>=</mo><mn>768</mn></math> describes the unpacked view: 768 numbers. Same object, two counts, and Figure 7 shows both at once. The packaging also changes the arithmetic: addition is untouched, but multiplication becomes convolution, a full structured matrix multiplication compressed into 256 stored numbers per block.</p>
+</div>
+</div>
+
+## 9 — The essential problems and the real schemes
 
 <div class="lat">
 <table class="data">
@@ -348,7 +505,7 @@ update_date: 2026-11-05
 
 <table class="data">
 <tr><th>Standard</th><th>Also known as</th><th>Purpose</th><th>Working dimension</th></tr>
-<tr><td><strong>ML-KEM</strong> (FIPS 203)</td><td>Kyber</td><td>Key encapsulation: agreeing on a shared secret</td><td>512, 768, or 1024 (Kyber-768: rank 3, ring dimension 256)</td></tr>
+<tr><td><strong>ML-KEM</strong> (FIPS 203)</td><td>Kyber</td><td>Key encapsulation: agreeing on a shared secret</td><td>512, 768, or 1024 (Kyber-768: module rank k = 3, ring dimension 256, total dimension 768)</td></tr>
 <tr><td><strong>ML-DSA</strong> (FIPS 204)</td><td>Dilithium</td><td>Digital signatures</td><td>Module lattices over a 256-dimensional ring</td></tr>
 </table>
 
@@ -693,5 +850,68 @@ function drawFig6(azDeg){
 var rotSlider=document.getElementById('lat-rotSlider');
 rotSlider.addEventListener('input',function(){drawFig6(parseInt(this.value,10));});
 drawFig6(35);
+
+/* ---------- Figure 7: rank and unpacking ---------- */
+var fig7=document.getElementById('lat-fig7');
+var rankK=3;
+var rankSel=0;
+var rankSlider=document.getElementById('lat-rankSlider');
+function drawFig7(){
+  fig7.innerHTML='';var c=colors();
+  var N=rankK*256;
+  var blockCols=[c.teal,c.blue,c.gold,c.orange];
+  var selCol=blockCols[rankSel];
+  label(fig7,120,26,'Module vector v: k blocks',c.ink,13.5,'middle');
+  label(fig7,415,26,'One block unpacked: 256 slots',c.ink,13.5,'middle');
+  // stack of polynomial blocks, one per unit of rank; click a block to unpack it
+  var bx=30,bw=180,bh=42,gap=12,by0=44;
+  var selCenterY=by0+rankSel*(bh+gap)+bh/2;
+  for(var i=0;i<rankK;i++){
+    (function(i){
+      var y=by0+i*(bh+gap);
+      var col=blockCols[i];
+      var g=el('g',{style:'cursor:pointer'},fig7);
+      el('rect',{x:bx,y:y,width:bw,height:bh,rx:8,fill:col,opacity:i===rankSel?0.30:0.14,stroke:col,'stroke-width':i===rankSel?3:1.5},g);
+      var t1=el('text',{x:bx+14,y:y+27,'font-size':14,'font-weight':600,'text-anchor':'start',fill:c.ink},g);
+      t1.textContent='v'+(i+1)+'(X)';
+      var t2=el('text',{x:bx+bw-12,y:y+27,'font-size':11.5,'text-anchor':'end',fill:c.ink2},g);
+      t2.textContent='256 coefficients';
+      g.addEventListener('click',function(){rankSel=i;drawFig7();});
+    })(i);
+  }
+  label(fig7,120,by0+rankK*(bh+gap)+20,'k = '+rankK+' blocks',c.ink,13,'middle');
+  // arrow from the selected block to the unpacked grid
+  arrow(fig7,bx+bw+4,selCenterY,290,164,selCol,2.5);
+  // unpacked grid: 16 rows of 16 slots = 256 coefficients, slot 0 top left, slot 255 bottom right
+  var gx=296,gy=44,cell=13,step=15;
+  for(var idx=0;idx<256;idx++){
+    var cxp=gx+(idx%16)*step, cyp=gy+Math.floor(idx/16)*step;
+    var shade=0.12+(((idx*37+rankSel*61)%7)/7)*0.48;
+    el('rect',{x:cxp,y:cyp,width:cell,height:cell,rx:2,fill:selCol,opacity:shade},fig7);
+  }
+  el('rect',{x:gx-3,y:gy-3,width:16*step-2+6,height:16*step-2+6,rx:6,fill:'none',stroke:selCol,'stroke-width':1.5},fig7);
+  label(fig7,gx,gy+16*step+18,'slot 0',c.ink2,11,'start');
+  label(fig7,415,gy+16*step+18,'16 × 16 = 256',c.ink,11.5,'middle');
+  label(fig7,gx+15*step+cell,gy+16*step+18,'slot 255',c.ink2,11,'end');
+  label(fig7,415,gy+16*step+38,'coefficients a0 to a255, in order',c.ink2,11.5,'middle');
+  // flattened strip: every block unpacked and laid end to end, total length N
+  label(fig7,280,348,'Flattened integer vector: all blocks end to end, length N = '+N,c.ink,13,'middle');
+  var sx0=30,swTotal=500,sy=358,sh=30,segW=swTotal/rankK;
+  for(var s2=0;s2<rankK;s2++){
+    el('rect',{x:sx0+s2*segW,y:sy,width:segW,height:sh,fill:blockCols[s2],opacity:0.22,stroke:blockCols[s2],'stroke-width':1.5},fig7);
+    label(fig7,sx0+s2*segW+segW/2,sy+20,'block '+(s2+1)+': 256',c.ink,12,'middle');
+  }
+  label(fig7,280,414,'N = '+rankK+' · 256 = '+N,c.ink,13.5,'middle');
+  document.getElementById('lat-rankK').textContent=rankK;
+  document.getElementById('lat-rankN').textContent=N;
+  document.getElementById('lat-rankSet').textContent='ML-KEM-'+N;
+  document.getElementById('lat-fig7Title').textContent='Figure 7: Module rank k = '+rankK+', ML-KEM-'+N+', total dimension N = '+N;
+}
+rankSlider.addEventListener('input',function(){
+  rankK=parseInt(this.value,10);
+  if(rankSel>=rankK)rankSel=rankK-1;
+  drawFig7();
+});
+drawFig7();
 
 `} />
