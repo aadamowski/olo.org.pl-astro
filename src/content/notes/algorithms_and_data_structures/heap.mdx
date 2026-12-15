@@ -452,7 +452,9 @@ update_date: 2026-11-13
 <tr><td>Extra memory</td><td>O(1)</td><td>In place in the array; no pointers, no node objects</td></tr>
 </table>
 <p>That cost profile — cheapest possible access to the extremum, logarithmic updates, linear build, zero overhead — makes the heap the default engine wherever work is consumed in priority order: operating-system and event-loop schedulers, Dijkstra's and A* shortest paths (with decrease-key), Huffman coding, streaming medians with paired min- and max-heaps, top-k queries, and heapsort, which is just heapify followed by n extract-mins for an O(n log n) sort with O(1) extra space. Whenever a problem asks for “the smallest (or largest) thing, repeatedly, while new things keep arriving”, it is asking for a heap — and underneath, it is asking for an array, two shifts, and a midpoint.</p>
-Heap Data Structure: a visual explainer. All diagrams are drawn live from the arrays they show; every animation step is computed by the same sift-up, sift-down and heapify code printed on this page.
+<hr />
+
+<footer>Heap Data Structure: a visual explainer. All diagrams are drawn live from the arrays they show; every animation step is computed by the same sift-up, sift-down and heapify code printed on this page.</footer>
 </div>
 
 

@@ -495,7 +495,9 @@ update_date: 2026-11-13
 <tr><td><strong>Message passing</strong></td><td>No shared mutable state at all</td><td>Only on an empty channel, by design</td><td>Actor systems and CSP (Go channels): &ldquo;share memory by communicating&rdquo; — most races become unrepresentable</td></tr>
 </table>
 <div class="keybox"><p><strong>The discipline underneath every fix.</strong> Share as little as possible, lock as briefly as possible, order what you must nest, bound every wait you can, and let randomness break any symmetry you cannot remove. Concurrency does not forgive optimism — but it richly rewards small critical sections and boring, provable protocols.</p></div>
-Concurrency Problems in Algorithms — an interactive explainer. All simulations run in your browser: the race, deadlock, livelock, bounded-buffer and CAS steppers execute the exact schedules described in their notes, and the starvation, contention and priority-inversion figures compute their readouts from the slider values shown.
+<hr />
+
+<footer>Concurrency Problems in Algorithms — an interactive explainer. All simulations run in your browser: the race, deadlock, livelock, bounded-buffer and CAS steppers execute the exact schedules described in their notes, and the starvation, contention and priority-inversion figures compute their readouts from the slider values shown.</footer>
 </div>
 
 

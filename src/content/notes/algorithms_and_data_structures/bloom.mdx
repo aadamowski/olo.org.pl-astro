@@ -388,7 +388,9 @@ update_date: 2026-11-13
 <tr><td>Ethereum logs bloom</td><td>Scanning a whole block’s receipts</td><td>One block scanned unnecessarily</td><td>A relevant event silently missed</td></tr>
 </table>
 <p style="margin-top:18px">The pattern generalises beyond these three: deduplication in backup systems, safe-browsing URL checks (shipped to browsers as compact prefix filters), and “seen this event ID?” guards in streaming pipelines all use the same move. Whenever a set is huge, the negative answer is the common case, and a rare wasted check is cheap — a Bloom filter is probably already there, quietly saying no.</p>
-Bloom filter — Burton H. Bloom, “Space/Time Trade-offs in Hash Coding with Allowable Errors”, Communications of the ACM, 1970. Counting filters: Fan, Cao, Almeida &amp; Broder, 2000. Double hashing analysis: Kirsch &amp; Mitzenmacher, 2006. All hash positions, probabilities and sizing figures on this page are computed live from the formulas shown.
+<hr />
+
+<footer>Bloom filter — Burton H. Bloom, “Space/Time Trade-offs in Hash Coding with Allowable Errors”, Communications of the ACM, 1970. Counting filters: Fan, Cao, Almeida &amp; Broder, 2000. Double hashing analysis: Kirsch &amp; Mitzenmacher, 2006. All hash positions, probabilities and sizing figures on this page are computed live from the formulas shown.</footer>
 </div>
 
 

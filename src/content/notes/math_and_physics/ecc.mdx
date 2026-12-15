@@ -362,7 +362,9 @@ update_date: 2026-12-03
 <p>Put the 128-bit row in time units: 2<sup>128</sup> is about 3.4 × 10<sup>38</sup>. At a trillion point operations per second — far beyond any single machine — the search runs about 3.4 × 10<sup>26</sup> seconds, roughly 1.1 × 10<sup>19</sup> years, against a universe about 1.4 × 10<sup>10</sup> years old. That is why a 256-bit elliptic curve key, small enough to fit in a sentence, protects traffic that a 3072-bit RSA key is needed to match.</p>
 <div class="callout"><p><strong>The honest caveats.</strong> The hardness is a well-tested belief, not a proof — no one has proven the discrete logarithm is hard on any curve. It holds only for carefully chosen curves (large prime-order group, no special structure), correct implementations, and secret scalars that stay secret. And a large fault-tolerant quantum computer running Shor's algorithm would end it — the one attack that does not care how big the group is.</p></div>
 
-<p>Curves used here: y² = x³ − 2x + 2 over the reals for the geometry, and y² = x³ + 2x + 2 over the field mod 17 (group order 19, generator G = (5, 1)) for everything cryptographic. Real deployments use standardized curves such as P-256 and Curve25519 with group orders near 2²⁵⁶, identical rules, vastly larger groups. Key-size comparisons follow NIST SP 800-57.</p>
+<hr />
+
+<footer>Curves used here: y² = x³ − 2x + 2 over the reals for the geometry, and y² = x³ + 2x + 2 over the field mod 17 (group order 19, generator G = (5, 1)) for everything cryptographic. Real deployments use standardized curves such as P-256 and Curve25519 with group orders near 2²⁵⁶, identical rules, vastly larger groups. Key-size comparisons follow <a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final">NIST SP 800-57</a>.</footer>
 
 </div>
 
