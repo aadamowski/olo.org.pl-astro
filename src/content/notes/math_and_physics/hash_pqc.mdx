@@ -1,0 +1,680 @@
+---
+title: "Hash-based signatures: LMS, XMSS and SLH-DSA"
+tocDepth: 2
+initial_date: 2026-12-14
+update_date: 2026-12-14
+---
+
+<style is:global>{`
+/* ===== Palette for the Hash-PQC note =====
+   Accent + neutral tokens come from /styles/math.css (--math-*), chosen by
+   perceptual distance (CIELAB dE 0-13.8, the harmonization tolerance the other
+   notes use): teal/orange/blue/gold/red -> --math-* and their -soft fills,
+   ink/ink2/ink3/line -> the shared neutrals. Dark mode is handled there.
+   Only the theme-invariant fills (blk / blk-ink / rbred-soft), the cool-soft
+   fill (blue-soft) and the surface aliases are note-local. */
+:root {
+  --px-surface: var(--color-bg);
+  --px-surface2: var(--color-code-bg);
+  --px-blue-soft: #e3ecfd;
+  --px-rbred-soft: #3a1a16;
+  --px-blk: #04070a;
+  --px-blk-ink: #eef4f7;
+}
+:root[data-theme="dark"] {
+  --px-blue-soft: #1a2a47;
+}
+
+
+
+
+
+
+.px .wrap {max-width:1020px;margin:0 auto;padding:0 20px 80px}
+
+
+
+
+
+
+
+.px .lede {font-size:clamp(1.08rem,2.4vw,1.28rem);color:var(--math-ink2);line-height:1.55;max-width:46em}
+
+
+.px .kicker {font-family: var(--font-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--math-teal);font-weight:600;margin-bottom:16px}
+
+.px .keybox {margin:28px 0 8px;background:var(--math-teal-soft);border:1px solid var(--math-line);border-radius:10px;padding:20px 22px}
+
+.px .keybox strong {color:var(--math-teal)}
+
+.px .keybox p {margin:0}
+
+.px .toc {display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 6px}
+
+.px .toc a {display:inline-block;text-decoration:none;color:var(--math-ink2);border:1px solid var(--math-line);background:var(--color-bg);border-radius:999px;padding:6px 13px;font-size:.86rem;font-weight:500}
+
+.px .toc a:hover {color:var(--math-teal);border-color:var(--math-teal)}
+
+.px section.step {margin-top:64px;scroll-margin-top:20px}
+
+.px .stepnum {font-family: var(--font-mono);font-size:.8rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--math-orange);margin-bottom:8px}
+
+.px .diagram {background:var(--color-bg);border:1px solid var(--math-line);border-radius:12px;padding:14px 12px 8px;margin-top:18px}
+
+.px .diagram svg {width:100%;height:auto;display:block}
+
+.px .figcap {font-size:.85rem;color:var(--math-ink2);padding:8px 6px 6px;line-height:1.5}
+
+.px .figcap strong {color:var(--math-ink)}
+
+.px .figtitle {font-family: var(--font-body);font-weight:700;font-size:15.5px;margin:0 0 8px;color:var(--math-ink)}
+
+.px .readbox {background:var(--color-code-bg);border-radius:10px;padding:16px 18px;margin-top:16px}
+
+.px .readbox h3 {margin-bottom:8px;font-family: var(--font-body);font-size:.95rem}
+
+.px .readbox ul {margin:0;padding-left:20px}
+
+.px .readbox li {margin-bottom:6px;font-size:.96rem}
+
+.px .callout {border:1px solid var(--math-line);background:var(--math-gold-soft);border-radius:8px;padding:14px 18px;margin:18px 0;font-size:.97rem}
+
+.px .callout p {margin:0}
+
+.px .sliderbox {background:var(--color-bg);border:1px solid var(--math-line);border-radius:12px;padding:20px 22px;margin-top:18px}
+
+.px .sliderbox h3 {font-family: var(--font-body);margin-bottom:4px}
+
+.px .sliderrow {display:grid;grid-template-columns:1fr;gap:6px;margin:16px 0 4px}
+
+@media(min-width:640px) {
+.px .sliderrow {grid-template-columns:max-content 1fr;align-items:center;gap:14px}
+
+}
+
+.px .sliderrow label {font-weight:600;font-size:.95rem}
+
+.px input[type=range] {width:100%;min-width:0;height:36px;accent-color:var(--math-teal);cursor:pointer}
+
+@media(min-width:640px) {
+.px input[type=range] {min-width:0}
+
+}
+
+.px .readouts {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+
+.px .ro {background:var(--color-code-bg);border-radius:8px;padding:10px 12px;min-width:0}
+
+.px .ro b {display:block;font-family: var(--font-mono);font-size:17px;line-height:1.3;color:var(--math-ink);overflow-wrap:anywhere}
+
+.px .ro span {font-size:12.5px;color:var(--math-ink2);text-transform:uppercase;letter-spacing:.04em}
+
+.px .basetoggle {display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:500;color:var(--math-ink2);padding:8px 6px 2px;cursor:pointer;min-height:36px}
+
+.px .basetoggle input {width:17px;height:17px;accent-color:var(--math-teal);cursor:pointer;flex:none;margin:0}
+
+.px table.formulas {width:100%;border-collapse:collapse;table-layout:fixed;margin:16px 0;background:var(--color-bg);font-size:15.5px}
+
+.px table.formulas th, .px table.formulas td {border:1px solid var(--math-line);padding:11px 13px;text-align:left;vertical-align:top}
+
+.px table.formulas th {background:var(--color-code-bg);font-weight:600;width:32%}
+
+.px table.data {width:100%;border-collapse:collapse;margin:16px 0;background:var(--color-bg);font-size:15px}
+
+.px table.data th, .px table.data td {border:1px solid var(--math-line);padding:9px 11px;text-align:left;vertical-align:top}
+
+.px table.data th {background:var(--color-code-bg)}
+
+.px table.data td.mono, .px table.data th.mono {font-family: var(--font-mono);font-size:14px}
+
+.px math {font-family: "STIX Two Math","Cambria Math",serif"Cambria Math",serif;font-size:1.06em}
+
+.px table.formulas td {line-height:1.5}
+
+.px table.formulas math[display="block"] {margin:9px 0;line-height:1.55}
+
+.px table.formulas math[display="block"]:first-child {margin-top:2px}
+
+.px table.formulas math[display="block"]:last-child {margin-bottom:2px}
+
+.px .eqwrap {overflow-x:auto}
+
+.px svg text {font-family: var(--font-body);fill:var(--math-ink)}
+
+.px svg text.mono-t {font-family: var(--font-mono)}
+
+.px svg text.sub-t {fill:var(--math-ink2)}
+
+.px svg text.on-dark {fill:var(--px-blk-ink)}
+
+.px .legend {display:flex;flex-wrap:wrap;gap:14px;font-size:.86rem;color:var(--math-ink2);padding:4px 6px 8px}
+
+.px .legend span {display:inline-flex;align-items:center;gap:6px}
+
+.px .dotsw {width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+
+
+.px .warn {color:var(--math-red);font-weight:600}
+
+.px .btns {display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+
+.px .btn {font-family: var(--font-body);font-size:.9rem;font-weight:600;border:1px solid var(--math-line);background:var(--color-bg);color:var(--math-ink);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:36px}
+
+.px .btn:hover {border-color:var(--math-teal);color:var(--math-teal)}
+
+.px .btn:disabled {opacity:.42;cursor:default;color:var(--math-ink)}
+
+.px .btn:disabled:hover {border-color:var(--math-line)}
+
+.px .btn.primary {background:var(--math-teal);border-color:var(--math-teal);color:#fff}
+
+.px .btn.primary:hover {color:#fff;opacity:.9}
+
+.px .btn.danger:hover {border-color:var(--math-red);color:var(--math-red)}
+
+.px .btn[aria-pressed="true"] {background:var(--math-teal);border-color:var(--math-teal);color:#fff}
+
+.px .verdict {border-radius:10px;padding:14px 18px;margin-top:14px;font-size:.97rem;border:1px solid var(--math-line);background:var(--color-code-bg)}
+
+.px .verdict p {margin:0}
+
+.px code {font-family: var(--font-mono);font-size:.88em;background:var(--color-code-bg);border-radius:4px;padding:1px 5px}
+
+.px .progress {font-family: var(--font-mono);font-size:13px;color:var(--math-ink2)}
+
+.px .note {font-size:.97rem;margin-top:10px;min-height:3.2em}
+
+
+.px .tblwrap {overflow-x:auto;margin:16px 0}
+
+.px .tblwrap table {margin:0;min-width:560px}
+
+.px .chip {display:inline-block;font-family: var(--font-mono);font-size:.82rem;border:1px solid var(--math-line);border-radius:6px;padding:2px 8px;background:var(--color-code-bg)}
+
+.px svg .clickable {cursor:pointer}
+
+.px svg .clickable:hover {stroke:var(--math-teal);stroke-width:2.5}
+
+.px .bar-row {display:grid;grid-template-columns:170px 1fr 110px;gap:10px;align-items:center;margin:8px 0;font-size:.92rem}
+
+@media(max-width:640px) {
+.px .bar-row {grid-template-columns:110px 1fr 84px;font-size:.84rem}
+
+}
+
+.px .bar-track {background:var(--color-code-bg);border-radius:6px;height:22px;position:relative}
+
+.px .bar-fill {height:100%;border-radius:6px;background:var(--math-gold);min-width:3px}
+
+.px .bar-fill.teal {background:var(--math-teal)}
+ .px .bar-fill.blue {background:var(--math-blue)}
+ .px .bar-fill.orange {background:var(--math-orange)}
+
+
+@media(max-width:640px) {
+
+ .px table.formulas, .px table.formulas tbody, .px table.formulas tr, .px table.formulas th, .px table.formulas td {display:block;width:auto}
+
+ .px table.formulas th {border-bottom:none}
+
+ .px table.formulas td {border-top:none}
+
+ .px .eqwrap {overflow-x:auto;max-width:100%}
+
+ .px math {font-size:.98em}
+
+
+}
+
+
+
+`}</style>
+
+<div class="px">
+<header class="hero">
+<div class="kicker">Post-quantum cryptography: signatures from hashes alone</div>
+<p class="lede">Most signature schemes rest on number theory: factoring, discrete logarithms, lattice problems. Hash-based signatures rest on almost nothing. Take a hash function, a function that maps any input to a short fixed-length output that is easy to compute and hard to invert, and you can build a complete signature scheme out of it: keys, signing, verification, with no other mathematical assumption. The catch is that the natural building block works exactly once. This page follows the full arc of fixes: Lamport one-time signatures, Winternitz chains, Merkle trees that bundle many one-time keys under one root, the stateful schemes LMS and XMSS, the state problem that makes them operationally dangerous, and finally SLH-DSA, the stateless hypertree design standardized as FIPS 205.</p>
+<div class="keybox"><p><strong>The one-sentence idea.</strong> A hash-based signature is a controlled revelation of secret preimages: the public key publishes hashes of secrets, signing reveals selected secrets, and verification hashes what was revealed and checks it against the public key, so forging means inverting the hash function.</p></div>
+<p style="margin-top:18px">Colour code used throughout: <span style="color:var(--math-orange);font-weight:600">secret values are orange</span>, <span style="color:var(--math-teal);font-weight:600">public values are teal</span>, <span style="color:var(--math-blue);font-weight:600">hashes and tree nodes are blue</span>, <span style="color:var(--math-gold);font-weight:600">signatures are gold</span>, and <span style="color:var(--math-red);font-weight:600">danger and key reuse are red</span>.</p>
+</header>
+</div>
+
+## 1 — Why build signatures out of hashes?
+
+<div class="px">
+<p>A <strong>digital signature scheme</strong> is a triple of algorithms: key generation produces a secret signing key and a public verification key; signing uses the secret key to produce a signature on a message; verification uses the public key to check that a signature matches a message, and nobody without the secret key should be able to produce a valid signature on a new message. RSA, ECDSA and Ed25519 all do this using number-theoretic structure, and that structure is exactly what a large quantum computer attacks: Shor's algorithm solves factoring and discrete logarithms in polynomial time, which breaks all three.</p>
+<p>A <strong>hash-based signature scheme</strong> uses no such structure. Its security rests only on properties of a hash function <math><mi>H</mi></math>, chiefly two. <strong>Preimage resistance</strong> means that given an output <math><mi>y</mi><mo>=</mo><mi>H</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>, finding any input that hashes to <math><mi>y</mi></math> is infeasible. <strong>Second-preimage resistance</strong> means that given one input <math><mi>x</mi></math>, finding a different input with the same output is infeasible. A quantum computer gets only Grover's generic speedup against these properties, a square-root factor that is absorbed by using a somewhat longer hash output. There is no hidden algebraic door for Shor's algorithm to open, because there is no algebra.</p>
+<p>That minimalism is why hash-based signatures are the conservative choice in post-quantum cryptography: they were proposed by Lamport in 1979 and Merkle in the late 1970s, and four decades of cryptanalysis have produced no attack better than inverting the hash. The price is paid elsewhere, in three currencies this page returns to repeatedly: <strong>state</strong> (the signer must remember which one-time keys are spent), <strong>size</strong> (signatures run from about 1.5 kilobytes to about 50 kilobytes, against 64 bytes for Ed25519), and <strong>speed</strong> (signing can mean hundreds of thousands of hash evaluations). LMS and XMSS pay mostly in state. SLH-DSA refuses the state and pays in size and speed instead.</p>
+<div class="readbox">
+<h3>How to read this page</h3>
+<ul>
+<li>Each step adds exactly one idea to the previous step. Nothing later makes sense without the one-time signature of Step 2.</li>
+<li>Toy figures use short digests (8 bits, small trees) so every value fits on screen. Real parameters are computed alongside, with the arithmetic shown.</li>
+<li>The symbol <math><mi>n</mi></math> is the hash output length in bytes: <math><mi>n</mi><mo>=</mo><mn>32</mn></math> for SHA-256 based sets, <math><mi>n</mi><mo>=</mo><mn>16</mn></math> for the 128-bit SLH-DSA sets.</li>
+</ul></div>
+</div>
+
+## 2 — Lamport: sign by revealing secrets
+
+<div class="px">
+<p>A <strong>one-time signature</strong> (OTS) is a signature scheme whose key pair may be used to sign exactly one message. That sounds useless, and alone it is; Steps 4 to 8 are all ways of bundling many one-time keys into one usable scheme. But the one-time core is where the hash-only magic lives, and Lamport's 1979 construction is startlingly simple.</p>
+<p>To sign messages whose digest (the hash of the message) is <math><mi>k</mi></math> bits long, generate <math><mn>2</mn><mi>k</mi></math> random secret values, arranged as <math><mi>k</mi></math> pairs. The secret key is all <math><mn>2</mn><mi>k</mi></math> values. The public key is the hash of each one. To sign, look at the digest bit by bit: for bit position <math><mi>i</mi></math>, reveal the first secret of pair <math><mi>i</mi></math> if the bit is 0, the second if the bit is 1. The signature is the <math><mi>k</mi></math> revealed secrets. To verify, hash each revealed secret and check it equals the corresponding public value. A forger who wants to sign a different digest must reveal, at every position where the two digests differ, the other secret of the pair, which they have never seen: producing it means finding a preimage of its published hash.</p>
+<div class="diagram">
+<p class="figtitle" id="fig2Title">Figure 1: Lamport signing an 8-bit digest, nothing signed yet</p>
+<div id="fig2"></div>
+<div class="btns">
+<button class="btn primary" id="lamSignA">Sign message A (digest 10110100)</button>
+<button class="btn" id="lamSignB">Sign message B (digest 01001011)</button>
+<button class="btn" id="lamReset">New key pair</button>
+</div>
+<p class="note" id="lamNote">Each column is one digest bit position. The top two cells are the secret pair (orange, kept hidden), the bottom two are their hashes (teal, published as the public key). Sign message A and watch one secret per column turn gold: that revealed set is the signature.</p>
+</div>
+<p>The figure shows the fatal second act. Message B is the bitwise complement of A, the worst case: signing it with the same key reveals the other secret in every column. After two signatures, an attacker holds both secrets at every position and can sign <em>any</em> digest, choosing per column whichever secret the target bit requires. Even two similar digests leak: positions where they differ now have both secrets exposed, so the attacker can forge any digest that agrees with the originals on the positions where they agreed. With an 8-bit toy digest, two random signatures already expose both halves at about half the positions, making about <math><msup><mn>2</mn><mn>4</mn></msup><mo>=</mo><mn>16</mn></math> of the 256 digests forgeable. Hence the name: one key, one signature, no exceptions.</p>
+<table class="formulas">
+<tr><th>Lamport sizes, digest of <math><mi>k</mi></math> bits, hash output <math><mi>n</mi></math> bytes</th><td><span class="eqwrap"><math display="block"><mtext>secret key</mtext><mo>=</mo><mn>2</mn><mi>k</mi><mo>×</mo><mi>n</mi><mspace width="1em"/><mtext>public key</mtext><mo>=</mo><mn>2</mn><mi>k</mi><mo>×</mo><mi>n</mi><mspace width="1em"/><mtext>signature</mtext><mo>=</mo><mi>k</mi><mo>×</mo><mi>n</mi></math></span>For a 256-bit digest with <math><mi>n</mi><mo>=</mo><mn>32</mn></math>: secret key <math><mo>=</mo><mn>2</mn><mo>×</mo><mn>256</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>16,384</mn></math> bytes, public key the same 16,384 bytes, signature <math><mo>=</mo><mn>256</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>8,192</mn></math> bytes. Secure, simple, and far too big. Step 3 shrinks all three numbers by signing several bits per chain.</td></tr>
+</table>
+</div>
+
+## 3 — Winternitz: one chain signs several bits
+
+<div class="px">
+<p>A <strong>hash chain</strong> is a sequence built by hashing repeatedly: start from a secret <math><msub><mi>x</mi><mn>0</mn></msub></math>, then <math><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mi>H</mi><mo>(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>)</mo></math>, <math><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mi>H</mi><mo>(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>)</mo></math>, and so on. Anyone can walk forward along a chain by hashing; nobody can walk backward without inverting <math><mi>H</mi></math>. The Winternitz idea, from the 1970s and refined ever since, is to let the <em>position</em> revealed along a chain encode a number. Fix the <strong>Winternitz parameter</strong> <math><mi>w</mi></math>, the number of possible positions per chain. A chain of length <math><mi>w</mi><mo>−</mo><mn>1</mn></math> steps can encode one base-<math><mi>w</mi></math> digit, that is, <math><msub><mi>log</mi><mn>2</mn></msub><mi>w</mi></math> bits of digest: with <math><mi>w</mi><mo>=</mo><mn>16</mn></math>, one chain signs 4 bits, where Lamport needed 8 secrets and 4 revealed values for the same 4 bits.</p>
+<p>Key generation picks a secret start for each chain and publishes the chain end (after <math><mi>w</mi><mo>−</mo><mn>1</mn></math> hashes) as that chain's public value. Signing digit <math><mi>d</mi></math> reveals the chain element at position <math><mi>d</mi></math>. Verification hashes the revealed element forward the remaining <math><mi>w</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>d</mi></math> steps and checks it lands on the published end. The asymmetry is the whole scheme: from a revealed element at position <math><mi>d</mi></math>, an attacker can hash forward and so can also sign any larger digit, but cannot reach any smaller digit.</p>
+<div class="diagram">
+<p class="figtitle" id="fig3Title">Figure 2: One Winternitz chain, w = 16, signing digit 5</p>
+<div id="fig3"></div>
+<div class="sliderrow"><label for="digitSlider">Digit signed on this chain</label><input type="range" id="digitSlider" min="0" max="15" step="1" value="5" /></div>
+<p class="note" id="digitNote"></p>
+</div>
+<p>That forward-only forgery is why a plain Winternitz signature is not enough: given a signature on digits <math><mo>(</mo><mn>5</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>9</mn><mo>)</mo></math>, an attacker can hash forward to sign <math><mo>(</mo><mn>7</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>12</mn><mo>)</mo></math> or any component-wise larger digit string. The fix is a <strong>checksum</strong>: extra chains that sign a value computed from the message digits so that increasing any message digit forces some checksum digit to decrease, which the attacker cannot do. Concretely, with <math><msub><mi>len</mi><mn>1</mn></msub></math> message chains, the checksum is <math><mi>C</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>len</mi><mn>1</mn></msub></munderover><mo>(</mo><mi>w</mi><mo>−</mo><mn>1</mn><mo>−</mo><msub><mi>d</mi><mi>i</mi></msub><mo>)</mo></math>, written in base <math><mi>w</mi></math> and signed on a few extra chains. Raise any <math><msub><mi>d</mi><mi>i</mi></msub></math> and <math><mi>C</mi></math> strictly drops, so at least one checksum digit must move backward along its chain. Forgery is blocked in both directions.</p>
+<table class="formulas">
+<tr><th>Chain counts, hash output <math><mi>n</mi></math> bytes, parameter <math><mi>w</mi></math></th><td><span class="eqwrap"><math display="block"><msub><mi>len</mi><mn>1</mn></msub><mo>=</mo><mo>⌈</mo><mfrac><mrow><mn>8</mn><mi>n</mi></mrow><mrow><msub><mi>log</mi><mn>2</mn></msub><mi>w</mi></mrow></mfrac><mo>⌉</mo><mspace width="1.5em"/><msub><mi>len</mi><mn>2</mn></msub><mo>=</mo><mo>⌊</mo><mfrac><mrow><msub><mi>log</mi><mn>2</mn></msub><mo>(</mo><msub><mi>len</mi><mn>1</mn></msub><mo>(</mo><mi>w</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>)</mo></mrow><mrow><msub><mi>log</mi><mn>2</mn></msub><mi>w</mi></mrow></mfrac><mo>⌋</mo><mo>+</mo><mn>1</mn><mspace width="1.5em"/><mi>len</mi><mo>=</mo><msub><mi>len</mi><mn>1</mn></msub><mo>+</mo><msub><mi>len</mi><mn>2</mn></msub></math></span>Worked example, <math><mi>n</mi><mo>=</mo><mn>32</mn></math> and <math><mi>w</mi><mo>=</mo><mn>16</mn></math> (the XMSS choice): <math><msub><mi>len</mi><mn>1</mn></msub><mo>=</mo><mn>256</mn><mo>/</mo><mn>4</mn><mo>=</mo><mn>64</mn></math> message chains. The checksum is at most <math><mn>64</mn><mo>×</mo><mn>15</mn><mo>=</mo><mn>960</mn></math>, which needs <math><msub><mi>len</mi><mn>2</mn></msub><mo>=</mo><mn>3</mn></math> base-16 digits since <math><msup><mn>16</mn><mn>2</mn></msup><mo>=</mo><mn>256</mn><mo>&lt;</mo><mn>960</mn><mo>&lt;</mo><msup><mn>16</mn><mn>3</mn></msup><mo>=</mo><mn>4,096</mn></math>. Total <math><mi>len</mi><mo>=</mo><mn>64</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>67</mn></math> chains, so the one-time signature is <math><mn>67</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>2,144</mn></math> bytes, against Lamport's 8,192.</td></tr>
+</table>
+<p>The parameter <math><mi>w</mi></math> is a trade-off dial. Larger <math><mi>w</mi></math> means fewer, longer chains: smaller keys and signatures, but more hashing to generate keys, sign, and verify (each chain is up to <math><mi>w</mi><mo>−</mo><mn>1</mn></math> steps long). Smaller <math><mi>w</mi></math> means many short chains: fast, but bulky. The slider below drives the chain count, chain length, and sizes together for <math><mi>n</mi><mo>=</mo><mn>32</mn></math>; note that <math><mi>w</mi><mo>=</mo><mn>2</mn></math> is nearly Lamport. One naming trap: in WOTS+ the parameter <math><mi>w</mi></math> counts chain positions, so XMSS at <math><mi>w</mi><mo>=</mo><mn>16</mn></math> signs 4 bits per chain, while in LM-OTS the parameter counts bits per digit, so LMS at its <math><mi>w</mi><mo>=</mo><mn>8</mn></math> signs 8 bits per chain with chains of 255 steps, equivalent to <math><mi>w</mi><mo>=</mo><mn>256</mn></math> on this slider. That is why the LMS chain count in Step 5 is 34, matching the rightmost slider position.</p>
+<div class="sliderbox">
+<h3 id="wTitle">Winternitz parameter w = 16</h3>
+<div class="sliderrow"><label for="wSlider">Winternitz parameter w</label><input type="range" id="wSlider" min="0" max="4" step="1" value="3" /></div>
+<div class="readouts">
+<div class="ro"><b id="roChains">67</b><span>chains (len)</span></div>
+<div class="ro"><b id="roSig">2,144 B</b><span>one-time signature</span></div>
+<div class="ro"><b id="roWork">1,005</b><span>hashes to make public key</span></div>
+<div class="ro"><b id="roAvg">503</b><span>avg. hashes to verify</span></div>
+</div>
+</div>
+<p>Two tweaked variants matter for what follows. <strong>WOTS+</strong>, used by XMSS and SLH-DSA, XORs each chain element with a pseudorandom <strong>bitmask</strong> before hashing, and randomizes the message digest with a secret-derived value. The masks make every hash invocation effectively a different function, which lets the security proof rest on second-preimage resistance rather than collision resistance, and blunts multi-target attacks. <strong>LM-OTS</strong>, used by LMS, is the plainer cousin: no bitmasks, but each hash input is prefixed with identifiers (a per-key random string, the leaf index, the chain index, the step index) so that no two hash calls in the whole scheme ever share an input format. Both are still one-time: reuse leaks chain positions exactly as in Figure 1.</p>
+</div>
+
+## 4 — Merkle trees: certifying one-time keys with a root
+
+<div class="px">
+<p>A <strong>Merkle tree</strong> (hash tree) is a binary tree whose leaves hold data hashes and whose internal nodes each hold the hash of their two children concatenated; the single top value is the <strong>root</strong>. Merkle's 1979 insight was to put one-time public keys at the leaves: generate <math><msup><mn>2</mn><mi>h</mi></msup></math> one-time key pairs for a tree of height <math><mi>h</mi></math>, hash each one-time public key into a leaf, build the tree, and publish only the root as the long-term public key. To sign, use a fresh leaf's one-time key and attach the <strong>authentication path</strong>: the sibling node at each level on the climb from that leaf to the root, <math><mi>h</mi></math> hash values in all. The verifier recomputes the leaf from the one-time public key implied by the signature, climbs using the path, and accepts if the recomputed root equals the published root. The path is a proof that this one-time key was one of the committed leaves, and forging it means finding hash preimages.</p>
+<div class="diagram">
+<p class="figtitle" id="fig4Title">Figure 3: Merkle tree of height h = 3, leaf 5 selected, authentication path in gold</p>
+<div id="fig4"></div>
+<div class="sliderrow"><label for="hSlider">Tree height h</label><input type="range" id="hSlider" min="2" max="5" step="1" value="3" /></div>
+<label class="basetoggle"><input type="checkbox" id="pathLabels" checked /> Show node labels on the climb</label>
+<p class="note" id="merkleNote"></p>
+</div>
+<table class="formulas">
+<tr><th>Capacity and path length</th><td><span class="eqwrap"><math display="block"><mtext>signatures per key</mtext><mo>=</mo><msup><mn>2</mn><mi>h</mi></msup><mspace width="1.5em"/><mtext>authentication path</mtext><mo>=</mo><mi>h</mi><mo>×</mo><mi>n</mi><mtext> bytes</mtext></math></span>Each extra level doubles the number of signatures and adds exactly one hash value to every signature. At <math><mi>h</mi><mo>=</mo><mn>10</mn></math>: <math><msup><mn>2</mn><mn>10</mn></msup><mo>=</mo><mn>1,024</mn></math> signatures, path <math><mo>=</mo><mn>10</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>320</mn></math> bytes. At <math><mi>h</mi><mo>=</mo><mn>20</mn></math>: <math><msup><mn>2</mn><mn>20</mn></msup><mo>=</mo><mn>1,048,576</mn></math> signatures, path <math><mo>=</mo><mn>20</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>640</mn></math> bytes. Capacity is exponential in <math><mi>h</mi></math> while signature size is linear: the tree is a superb bargain, paid for at key generation, which must build all <math><msup><mn>2</mn><mi>h</mi></msup></math> one-time keys.</td></tr>
+</table>
+<p>One obligation comes with the bargain. The signer must use each leaf at most once, in some tracked order, and must remember how far it has got. That memory is the <strong>state</strong>: a counter holding the index of the next unused leaf. A scheme whose signer must maintain such a counter, and update it reliably before releasing each signature, is called <strong>stateful</strong>. LMS and XMSS are both stateful Merkle schemes; they differ in the one-time scheme at the leaves and in the hashing details.</p>
+</div>
+
+## 5 — LMS and HSS (RFC 8554)
+
+<div class="px">
+<p><strong>LMS</strong>, the Leighton-Micali Signature scheme, is the direct assembly of Steps 3 and 4: LM-OTS one-time keys at the leaves of a Merkle tree, a counter for state, the root as public key. It is specified in RFC 8554 (2019) and approved by NIST in SP 800-208 for stateful hash-based signatures. The leaf hash is simply the hash of the LM-OTS public key (the <math><mi>p</mi></math> chain ends hashed together, with identifiers prefixed), and internal nodes hash their two children with the node index prefixed. There are no bitmasks; domain separation is done by the prefixes.</p>
+<p>Parameter choices are deliberately few. Tree heights are <math><mi>h</mi><mo>∈</mo><mo>\{</mo><mn>5</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>15</mn><mo>,</mo><mn>20</mn><mo>,</mo><mn>25</mn><mo>\}</mo></math>, giving 32 to about 33 million signatures. The Winternitz parameter, counted in bits per digit in the LM-OTS convention, is <math><mi>w</mi><mo>∈</mo><mo>\{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>8</mn><mo>\}</mo></math>; at <math><mi>n</mi><mo>=</mo><mn>32</mn></math> the chain count <math><mi>p</mi></math> (the RFC's name for <math><mi>len</mi></math>) is 265, 133, 67 or 34 respectively, since 256 digest bits at 8 bits per chain need 32 message chains plus 2 checksum chains. Hash outputs of 32 bytes (SHA-256 or SHAKE256) and truncated 24-byte variants are defined. The public key is the root plus identifiers and a 16-byte random string: <math><mn>4</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>16</mn><mo>+</mo><mn>32</mn><mo>=</mo><mn>56</mn></math> bytes.</p>
+<table class="formulas">
+<tr><th>LMS signature size, built up component by component</th><td><span class="eqwrap"><math display="block"><mtext>LM-OTS signature</mtext><mo>=</mo><mn>4</mn><mo>+</mo><mi>n</mi><mo>+</mo><mi>p</mi><mo>×</mo><mi>n</mi></math></span><span class="eqwrap"><math display="block"><mtext>LMS signature</mtext><mo>=</mo><mn>4</mn><mo>+</mo><mo>(</mo><mn>4</mn><mo>+</mo><mi>n</mi><mo>+</mo><mi>p</mi><mo>×</mo><mi>n</mi><mo>)</mo><mo>+</mo><mn>4</mn><mo>+</mo><mi>h</mi><mo>×</mo><mi>n</mi><mo>=</mo><mn>12</mn><mo>+</mo><mi>n</mi><mo>(</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>+</mo><mi>h</mi><mo>×</mo><mi>n</mi></math></span>The terms are: leaf index (4 bytes), then the LM-OTS signature (type code 4 bytes, randomizer <math><mi>n</mi></math> bytes, <math><mi>p</mi></math> chain values), then the tree type code (4 bytes) and the authentication path (<math><mi>h</mi></math> nodes). Worked example, <math><mi>h</mi><mo>=</mo><mn>10</mn></math>, <math><mi>w</mi><mo>=</mo><mn>8</mn></math> so <math><mi>p</mi><mo>=</mo><mn>34</mn></math>, <math><mi>n</mi><mo>=</mo><mn>32</mn></math>: LM-OTS part <math><mo>=</mo><mn>4</mn><mo>+</mo><mn>32</mn><mo>+</mo><mn>34</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>4</mn><mo>+</mo><mn>32</mn><mo>+</mo><mn>1,088</mn><mo>=</mo><mn>1,124</mn></math> bytes. Whole signature <math><mo>=</mo><mn>4</mn><mo>+</mo><mn>1,124</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>10</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>4</mn><mo>+</mo><mn>1,124</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>320</mn><mo>=</mo><mn>1,452</mn></math> bytes, for 1,024 signatures per key. That is the smallest signature in this page, and it is why LMS is attractive for firmware signing, where signatures are verified often and produced rarely, under controlled conditions.</td></tr>
+</table>
+<p>When one tree is not enough, <strong>HSS</strong> (Hierarchical Signature System) stacks trees: the leaves of an upper tree sign the roots of lower trees, so capacities multiply. Two levels of height 10 give <math><msup><mn>2</mn><mn>10</mn></msup><mo>×</mo><msup><mn>2</mn><mn>10</mn></msup><mo>=</mo><msup><mn>2</mn><mn>20</mn></msup></math> signatures while key generation only builds the top tree and one lower tree at a time, and each signature carries one LMS signature per level plus the signed lower roots. The state grows accordingly: a counter per level, plus the current lower tree.</p>
+</div>
+
+## 6 — XMSS and XMSS^MT (RFC 8391)
+
+<div class="px">
+<p><strong>XMSS</strong>, the eXtended Merkle Signature Scheme, specified in RFC 8391 (2018) and likewise approved in SP 800-208, makes three design changes relative to LMS. First, the leaves hold <strong>WOTS+</strong> keys with <math><mi>w</mi><mo>=</mo><mn>16</mn></math> fixed, so <math><mi>len</mi><mo>=</mo><mn>67</mn></math> chains at <math><mi>n</mi><mo>=</mo><mn>32</mn></math>: more chains than LMS at <math><mi>w</mi><mo>=</mo><mn>8</mn></math>, hence bigger signatures, but shorter chains, hence less hashing per signature. Second, every hash input is masked: chain steps and tree nodes XOR their inputs with pseudorandom bitmasks derived from a public seed, and each hash call carries an <strong>address</strong> identifying its position in the structure. This is what lets the security proof rely on second-preimage resistance of the hash function rather than collision resistance, a weaker and longer-lived assumption. Third, a WOTS+ public key has 67 values and cannot be hashed into a leaf in one call the way LMS does; instead an <strong>L-tree</strong>, a small unbalanced hash tree, compresses the 67 chain ends pairwise (67 to 34 to 17 to 9 to 5 to 3 to 2 to 1, carrying odd values up) into the single leaf value. Verification runs the same compression on the chain ends it recomputes from the signature.</p>
+<table class="formulas">
+<tr><th>XMSS signature size, built up component by component</th><td><span class="eqwrap"><math display="block"><mtext>XMSS signature</mtext><mo>=</mo><mn>4</mn><mo>+</mo><mi>n</mi><mo>+</mo><mi>len</mi><mo>×</mo><mi>n</mi><mo>+</mo><mi>h</mi><mo>×</mo><mi>n</mi><mo>=</mo><mn>4</mn><mo>+</mo><mi>n</mi><mo>+</mo><mo>(</mo><mi>len</mi><mo>+</mo><mi>h</mi><mo>)</mo><mo>×</mo><mi>n</mi></math></span>The terms are: leaf index (4 bytes), message randomizer (<math><mi>n</mi></math> bytes), WOTS+ signature (<math><mi>len</mi></math> chain values), authentication path (<math><mi>h</mi></math> nodes). Worked example, XMSS-SHA2_10_256 with <math><mi>h</mi><mo>=</mo><mn>10</mn></math>, <math><mi>len</mi><mo>=</mo><mn>67</mn></math>, <math><mi>n</mi><mo>=</mo><mn>32</mn></math>: <math><mn>4</mn><mo>+</mo><mn>32</mn><mo>+</mo><mn>67</mn><mo>×</mo><mn>32</mn><mo>+</mo><mn>10</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>4</mn><mo>+</mo><mn>32</mn><mo>+</mo><mn>2,144</mn><mo>+</mo><mn>320</mn><mo>=</mo><mn>2,500</mn></math> bytes. The public key is the root plus the public seed plus a 4-byte algorithm identifier: <math><mn>4</mn><mo>+</mo><mn>32</mn><mo>+</mo><mn>32</mn><mo>=</mo><mn>68</mn></math> bytes. Standard heights are 10, 16 and 20, giving 1,024, 65,536 and 1,048,576 signatures.</td></tr>
+</table>
+<p><strong>XMSS^MT</strong> is the multi-tree version, the analogue of HSS: <math><mi>d</mi></math> layers of trees, each layer's leaves signing the roots of the layer below, total height up to 60, so up to <math><msup><mn>2</mn><mn>60</mn></msup></math> signatures, with one WOTS+ signature and one authentication path per layer in every signature. The differences from LMS, stated plainly: XMSS has the stronger security proof (second-preimage resistance only) and faster signing per byte of security, LMS has smaller signatures and a simpler specification. Both are stateful in exactly the same way, which is the subject of the next step. The figure below is that shared state machine: sign repeatedly and watch leaves being consumed.</p>
+<div class="diagram">
+<p class="figtitle" id="fig6Title">Figure 4: A stateful signer, counter at leaf 0 of 16</p>
+<div id="fig6"></div>
+<div class="btns">
+<button class="btn primary" id="signBtn">Sign a message</button>
+<button class="btn danger" id="reuseBtn">Restore yesterday's backup, then sign</button>
+<button class="btn" id="stateReset">New key</button>
+</div>
+<p class="note" id="stateNote">Teal leaves are unused, gold leaves are spent, the outlined leaf is next. The counter must be advanced and stored durably before each signature is released.</p>
+</div>
+</div>
+
+## 7 — The state problem
+
+<div class="px">
+<p>Everything so far is mathematically sound and operationally fragile, for one reason: the counter must never go backward, and real systems roll back all the time. Restore a signer from backup and the counter returns to an old value, so a spent one-time key signs again, and Figure 1 shows what two signatures under one one-time key reveal. Clone a virtual machine, snapshot and resume it, run two signer replicas for availability, crash between signing and persisting the counter: each is a reuse event, and reuse is not a graceful degradation. With Winternitz chains, two signatures reveal two positions per chain, and the attacker can sign any digit string component-wise at or above the lower of the two revealed positions, checksum permitting; a handful of reuses typically makes forgery practical. There is no warning sign: both signatures verify perfectly, and the compromise is silent until a forgery appears.</p>
+<p>This is why SP 800-208 wraps LMS and XMSS in unusually strict guidance: state must be managed inside a cryptographic module that guarantees the counter never repeats, keys must not be exported and re-imported in ways that duplicate state, and the intended uses are narrow ones like firmware signing inside a hardware security module, where signing is rare, centralized, and auditable. For general-purpose signing, TLS certificates, code signing across build fleets, anything with backups and replicas, statefulness is close to disqualifying.</p>
+<div class="callout"><p><strong>What stateless has to achieve.</strong> A stateless scheme must pick which one-time key signs each message without remembering past picks, yet make it overwhelmingly unlikely that the same one-time key is ever picked twice, and make the damage tolerable even if it is. That requires an astronomically large space of one-time keys to pick from, far too large to build as one tree, plus a bottom layer that survives a few collisions. Step 8 is exactly that construction.</p></div>
+</div>
+
+## 8 — SLH-DSA: a hypertree over few-time signatures (FIPS 205)
+
+<div class="px">
+<p><strong>SLH-DSA</strong>, the Stateless Hash-Based Digital Signature Algorithm, standardized by NIST as FIPS 205 in 2024 and derived from the SPHINCS+ submission, keeps the Merkle idea and removes the counter. Two new components do the work, taken in order: a few-time signature at the bottom that tolerates collisions, and a hypertree above it that makes collisions rare.</p>
+<h3 style="margin:22px 0 8px">FORS: the few-time signature</h3>
+<p>A <strong>few-time signature</strong> is a scheme that remains secure for a small number of signatures under one key, degrading gradually rather than catastrophically. <strong>FORS</strong> (Forest of Random Subsets) builds one from <math><mi>k</mi></math> small Merkle trees, each of height <math><mi>a</mi></math>, so each tree has <math><msup><mn>2</mn><mi>a</mi></msup></math> secret leaves. The message digest is split into <math><mi>k</mi></math> chunks of <math><mi>a</mi></math> bits; chunk <math><mi>i</mi></math> selects one leaf in tree <math><mi>i</mi></math>. The signature reveals the selected secret leaf from each tree plus its authentication path within that small tree. The <math><mi>k</mi></math> tree roots are hashed together into the FORS public key. A forger needs, for a target digest, a revealed secret at the selected position in <em>every</em> tree. After one signature, the chance that a random target digest matches the revealed position in a given tree is <math><msup><mn>2</mn><mrow><mo>−</mo><mi>a</mi></mrow></msup></math>, and across all <math><mi>k</mi></math> trees it is <math><msup><mn>2</mn><mrow><mo>−</mo><mi>a</mi><mi>k</mi></mrow></msup></math>. Even after many signatures under the same FORS key, only a growing fraction of positions is exposed, so security erodes slowly. That graceful erosion is what the bottom layer needs.</p>
+<div class="diagram">
+<p class="figtitle" id="fig8aTitle">Figure 5: FORS with k = 4 trees of height a = 3, digest selects one leaf per tree</p>
+<div id="fig8a"></div>
+<div class="btns"><button class="btn primary" id="forsBtn">Sign a new random message</button><button class="btn" id="forsReset">New FORS key</button></div>
+<p class="note" id="forsNote">Gold leaves are revealed by the latest signature, red leaves were revealed by earlier signatures under this same FORS key. Watch how slowly the exposed fraction grows: that is the few-time property.</p>
+</div>
+<h3 style="margin:22px 0 8px">The hypertree: XMSS trees certifying XMSS trees</h3>
+<p>A <strong>hypertree</strong> is a stack of Merkle trees in which the leaves of each layer sign the roots of the trees in the layer below, generalizing HSS and XMSS^MT to many layers. In SLH-DSA each layer is an XMSS tree of height <math><msup><mi>h</mi><mo>′</mo></msup></math> with WOTS+ leaves, there are <math><mi>d</mi></math> layers, and the total height is <math><mi>h</mi><mo>=</mo><mi>d</mi><mo>×</mo><msup><mi>h</mi><mo>′</mo></msup></math>. The bottom layer's leaves sign FORS public keys; the top layer's root is the SLH-DSA public key (together with a public seed). Signing derives, pseudorandomly from the message and a secret seed, an index into the virtual space of <math><msup><mn>2</mn><mi>h</mi></msup></math> bottom positions: the digest itself chooses which FORS key and which hypertree leaf path to use. No counter is kept, because the choice is a deterministic function of the message (with optional randomization), and the space is so large that two messages landing on the same FORS key is a rare, survivable event rather than a catastrophe.</p>
+<p>Concretely, for SLH-DSA-128s: <math><mi>h</mi><mo>=</mo><mn>63</mn></math> across <math><mi>d</mi><mo>=</mo><mn>7</mn></math> layers of height <math><msup><mi>h</mi><mo>′</mo></msup><mo>=</mo><mn>9</mn></math>, so there are <math><msup><mn>2</mn><mn>63</mn></msup></math> virtual FORS positions, about <math><mn>9.2</mn><mo>×</mo><msup><mn>10</mn><mn>18</mn></msup></math>. Even after signing <math><msup><mn>2</mn><mn>32</mn></msup></math> messages, the birthday bound puts the chance of any FORS key being used twice at roughly <math><msup><mn>2</mn><mn>64</mn></msup><mo>/</mo><mo>(</mo><mn>2</mn><mo>×</mo><msup><mn>2</mn><mn>63</mn></msup><mo>)</mo><mo>=</mo><mn>1</mn></math> in expectation of about one collision, and one collision costs almost nothing because FORS is few-time. The parameters are tuned so that the total forgery probability stays below the security target even at that signing volume. Statelessness is bought with redundancy: every signature carries a FORS signature plus one WOTS+ signature and authentication path per hypertree layer, whether or not any of it was strictly needed.</p>
+<div class="diagram">
+<p class="figtitle" id="fig8bTitle">Figure 6: The certification path, d = 4 hypertree layers shown</p>
+<div id="fig8b"></div>
+<div class="sliderrow"><label for="dSlider">Hypertree layers d (schematic)</label><input type="range" id="dSlider" min="1" max="7" step="1" value="4" /></div>
+<p class="note" id="hyperNote"></p>
+</div>
+<table class="formulas">
+<tr><th>SLH-DSA-128s signature size, built up component by component</th><td><span class="eqwrap"><math display="block"><mtext>signature</mtext><mo>=</mo><mi>n</mi><mo>+</mo><mi>k</mi><mo>(</mo><mi>a</mi><mo>+</mo><mn>1</mn><mo>)</mo><mi>n</mi><mo>+</mo><mo>(</mo><mi>h</mi><mo>+</mo><mi>d</mi><mo>×</mo><mi>len</mi><mo>)</mo><mi>n</mi></math></span>The terms are: the randomizer (<math><mi>n</mi></math> bytes), the FORS signature (<math><mi>k</mi></math> revealed secrets each with an <math><mi>a</mi></math>-node path), and the hypertree signature (<math><mi>d</mi></math> WOTS+ signatures of <math><mi>len</mi></math> chain values, plus <math><mi>h</mi></math> authentication nodes in total). For 128s: <math><mi>n</mi><mo>=</mo><mn>16</mn></math>, <math><mi>k</mi><mo>=</mo><mn>14</mn></math>, <math><mi>a</mi><mo>=</mo><mn>12</mn></math>, <math><mi>h</mi><mo>=</mo><mn>63</mn></math>, <math><mi>d</mi><mo>=</mo><mn>7</mn></math>, and <math><mi>len</mi><mo>=</mo><mn>35</mn></math> since <math><msub><mi>len</mi><mn>1</mn></msub><mo>=</mo><mn>128</mn><mo>/</mo><mn>4</mn><mo>=</mo><mn>32</mn></math> and <math><msub><mi>len</mi><mn>2</mn></msub><mo>=</mo><mn>3</mn></math>. Step by step: randomizer <math><mo>=</mo><mn>16</mn></math>. FORS part <math><mo>=</mo><mn>14</mn><mo>×</mo><mn>13</mn><mo>×</mo><mn>16</mn><mo>=</mo><mn>182</mn><mo>×</mo><mn>16</mn><mo>=</mo><mn>2,912</mn></math> bytes. Hypertree part <math><mo>=</mo><mo>(</mo><mn>63</mn><mo>+</mo><mn>7</mn><mo>×</mo><mn>35</mn><mo>)</mo><mo>×</mo><mn>16</mn><mo>=</mo><mo>(</mo><mn>63</mn><mo>+</mo><mn>245</mn><mo>)</mo><mo>×</mo><mn>16</mn><mo>=</mo><mn>308</mn><mo>×</mo><mn>16</mn><mo>=</mo><mn>4,928</mn></math> bytes. Total <math><mo>=</mo><mn>16</mn><mo>+</mo><mn>2,912</mn><mo>+</mo><mn>4,928</mn><mo>=</mo><mn>7,856</mn></math> bytes, matching FIPS 205 exactly. The public key is two values of <math><mi>n</mi></math> bytes (seed and root): <math><mn>32</mn></math> bytes. The secret key is four values: <math><mn>64</mn></math> bytes, all seeds, since every one-time key is regenerated on demand from the secret seed.</td></tr>
+</table>
+<p>FIPS 205 defines twelve parameter sets: three security categories (1, 3 and 5, roughly AES-128, AES-192 and AES-256 strength), two hash families (SHA2 and SHAKE, same sizes), and the s/f choice. The <strong>s</strong> sets use few, tall hypertree layers and large FORS trees: small signatures, slow signing, because signing must regenerate large subtrees. The <strong>f</strong> sets use many short layers and wide FORS: fast signing, signatures more than twice as large. Verification is comparatively cheap in both.</p>
+<div class="tblwrap">
+<table class="data">
+<tr><th>Parameter set</th><th class="mono">n</th><th class="mono">h</th><th class="mono">d</th><th class="mono">a</th><th class="mono">k</th><th>Public key</th><th>Signature</th></tr>
+<tr><td>SLH-DSA-128s</td><td class="mono">16</td><td class="mono">63</td><td class="mono">7</td><td class="mono">12</td><td class="mono">14</td><td>32 B</td><td>7,856 B</td></tr>
+<tr><td>SLH-DSA-128f</td><td class="mono">16</td><td class="mono">66</td><td class="mono">22</td><td class="mono">6</td><td class="mono">33</td><td>32 B</td><td>17,088 B</td></tr>
+<tr><td>SLH-DSA-192s</td><td class="mono">24</td><td class="mono">63</td><td class="mono">7</td><td class="mono">14</td><td class="mono">17</td><td>48 B</td><td>16,224 B</td></tr>
+<tr><td>SLH-DSA-192f</td><td class="mono">24</td><td class="mono">66</td><td class="mono">22</td><td class="mono">8</td><td class="mono">33</td><td>48 B</td><td>35,664 B</td></tr>
+<tr><td>SLH-DSA-256s</td><td class="mono">32</td><td class="mono">64</td><td class="mono">8</td><td class="mono">14</td><td class="mono">22</td><td>64 B</td><td>29,792 B</td></tr>
+<tr><td>SLH-DSA-256f</td><td class="mono">32</td><td class="mono">68</td><td class="mono">17</td><td class="mono">9</td><td class="mono">35</td><td>64 B</td><td>49,856 B</td></tr>
+</table></div>
+<p>Each row checks against the size formula above. For 128f, for instance: <math><mi>len</mi><mo>=</mo><mn>35</mn></math> as before, randomizer <math><mn>16</mn></math>, FORS part <math><mo>=</mo><mn>33</mn><mo>×</mo><mn>7</mn><mo>×</mo><mn>16</mn><mo>=</mo><mn>3,696</mn></math>, hypertree part <math><mo>=</mo><mo>(</mo><mn>66</mn><mo>+</mo><mn>22</mn><mo>×</mo><mn>35</mn><mo>)</mo><mo>×</mo><mn>16</mn><mo>=</mo><mn>836</mn><mo>×</mo><mn>16</mn><mo>=</mo><mn>13,376</mn></math>, total <math><mo>=</mo><mn>16</mn><mo>+</mo><mn>3,696</mn><mo>+</mo><mn>13,376</mn><mo>=</mo><mn>17,088</mn></math> bytes. The f set pays 9,232 extra bytes to avoid regenerating tall subtrees at signing time.</p>
+</div>
+
+## 9 — LMS, XMSS and SLH-DSA compared
+
+<div class="px">
+<div class="tblwrap">
+<table class="data">
+<tr><th>Property</th><th>LMS / HSS</th><th>XMSS / XMSS^MT</th><th>SLH-DSA</th></tr>
+<tr><td>Standard</td><td>RFC 8554, SP 800-208</td><td>RFC 8391, SP 800-208</td><td>FIPS 205</td></tr>
+<tr><td>State</td><td>Stateful: leaf counter</td><td>Stateful: leaf counter</td><td>Stateless</td></tr>
+<tr><td>One-time scheme</td><td>LM-OTS, w in \{1, 2, 4, 8\} bits per digit</td><td>WOTS+, w = 16, bitmasks</td><td>WOTS+ in hypertree, FORS at bottom</td></tr>
+<tr><td>Example set</td><td>h = 10, w = 8, n = 32</td><td>XMSS-SHA2_10_256</td><td>SLH-DSA-128s</td></tr>
+<tr><td>Public key</td><td>56 B</td><td>68 B</td><td>32 B</td></tr>
+<tr><td>Secret key</td><td>Seed plus state; state must never roll back</td><td>Seeds plus state; state must never roll back</td><td>64 B of seeds, no state</td></tr>
+<tr><td>Signature</td><td>1,452 B</td><td>2,500 B</td><td>7,856 B</td></tr>
+<tr><td>Signatures per key</td><td>1,024 at h = 10, more with HSS</td><td>1,024 at h = 10, up to <math><msup><mn>2</mn><mn>60</mn></msup></math> with XMSS^MT</td><td>Unbounded in practice, designed for up to <math><msup><mn>2</mn><mn>32</mn></msup></math> signatures</td></tr>
+<tr><td>Signing cost</td><td>Fast once the tree exists; key generation builds the tree</td><td>Fast; key generation builds the tree</td><td>Slow for s sets (subtree regeneration), faster for f sets</td></tr>
+<tr><td>Right choice when</td><td>Firmware signing in an HSM, smallest signatures, controlled signer</td><td>Same niche, stronger proof assumptions preferred</td><td>General-purpose signing, backups and replicas, no state discipline possible</td></tr>
+</table></div>
+<div class="diagram">
+<p class="figtitle" id="fig9Title">Figure 7: Signature sizes at the 128-bit level, logarithmic scale</p>
+<div id="fig9"></div>
+<div class="btns" role="group" aria-label="Security level">
+<button class="btn" data-level="128" aria-pressed="true">128-bit level</button>
+<button class="btn" data-level="192" aria-pressed="false">192-bit level</button>
+<button class="btn" data-level="256" aria-pressed="false">256-bit level</button>
+</div>
+<p class="figcap"><strong>Reading the bars.</strong> Bar length is proportional to the logarithm of the signature size, so equal length differences mean equal size ratios. LMS and XMSS entries use 32-byte hash outputs at tree height 10 (LMS at w = 8); at the 192 and 256 levels the stateful entries keep n = 32, which is the common deployment choice, while SLH-DSA moves to its larger parameter sets. Ed25519 (64 bytes, not post-quantum) is included as a scale reference.</p>
+</div>
+<p>The pattern across the whole arc is a single trade being renegotiated. Lamport spends size to buy simplicity. Winternitz spends computation to buy size back. Merkle trees spend key-generation time and a counter to turn one-time keys into a durable public key. LMS and XMSS spend operational discipline to keep signatures near 1.5 to 2.5 kilobytes. SLH-DSA spends signature size, 7,856 bytes at best and up to 49,856, to buy back the freedom from state. None of them spends assumption strength: every step rests on the hash function alone.</p>
+<p>That is where hash-based signatures sit next to the lattice-based ML-DSA of the earlier explainer. ML-DSA signatures are about 2.4 to 4.6 kilobytes with fast signing and no state, but security rests on lattice problems that are younger and more structured. SLH-DSA is the hedge: slower and larger, in exchange for the oldest, thinnest assumption in post-quantum cryptography. When a signature must still verify in thirty years, on a firmware image or a root certificate, and the signer can be locked in an HSM, LMS or XMSS gives that assurance cheaply. When signing must happen everywhere, with backups and replicas and no counter discipline, SLH-DSA gives it at the price of size. Either way, the foundation is the same preimage resistance Lamport used in 1979.</p>
+Sources: RFC 8554 (LMS and HSS), RFC 8391 (XMSS and XMSS^MT), NIST SP 800-208 (stateful hash-based signatures), FIPS 205 (SLH-DSA). All signature sizes on this page are derived from the component formulas in those documents and match the sizes the documents state.
+</div>
+
+
+<script set:html={`
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return s}
+function svgOpen(w,h){return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="diagram">'}
+/* Figure 1: Lamport */
+var lamA=[1,0,1,1,0,1,0,0], lamB=[0,1,0,0,1,0,1,1], lamSigned={};
+function drawLamport(){
+  var W=920,H=300,cw=W/8,s=svgOpen(W,H);
+  s+='<text x="6" y="24" font-size="15" font-weight="600">Secret pairs (orange) and public hashes (teal); gold = revealed in a signature</text>';
+  for(var i=0;i<8;i++){
+    var x=i*cw+8,w=cw-16;
+    s+='<text x="'+(x+w/2)+'" y="52" text-anchor="middle" font-size="14" class="sub-t">bit '+(i+1)+'</text>';
+    for(var b=0;b<2;b++){
+      var revealed=lamSigned[i]&&lamSigned[i].indexOf(b)>=0;
+      var both=lamSigned[i]&&lamSigned[i].length===2;
+      var fill=both?'var(--math-red)':(revealed?'var(--math-gold)':'var(--math-orange)');
+      var y=64+b*56;
+      s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="44" rx="7" fill="'+fill+'" opacity="'+(revealed||both?0.95:0.28)+'"/>';
+      s+='<text x="'+(x+w/2)+'" y="'+(y+28)+'" text-anchor="middle" font-size="15" class="mono-t" '+(revealed||both?'fill="#fff" style="fill:#fff"':'')+'>x'+(i+1)+','+b+'</text>';
+      var hy=188+b*48;
+      s+='<rect x="'+x+'" y="'+hy+'" width="'+w+'" height="36" rx="7" fill="none" stroke="var(--math-teal)" stroke-width="1.6"/>';
+      s+='<text x="'+(x+w/2)+'" y="'+(hy+23)+'" text-anchor="middle" font-size="13.5" class="mono-t">H(x'+(i+1)+','+b+')</text>';
+    }
+    s+='<text x="'+(x+w/2)+'" y="180" text-anchor="middle" font-size="13" class="sub-t">hash</text>';
+  }
+  s+='</svg>'; $('fig2').innerHTML=s;
+}
+function lamSign(bits,name){
+  for(var i=0;i<8;i++){ lamSigned[i]=lamSigned[i]||[]; if(lamSigned[i].indexOf(bits[i])<0) lamSigned[i].push(bits[i]); }
+  var both=0; for(var j=0;j<8;j++) if(lamSigned[j]&&lamSigned[j].length===2) both++;
+  var forgeable=Math.pow(2,both);
+  $('fig2Title').textContent='Figure 1: Lamport after signing message '+name+', '+both+' of 8 positions fully exposed';
+  $('lamNote').textContent = both===0
+    ? 'Message '+name+' signed: one secret per column is now public (gold). The other secret in each column is still hidden, so no other digest can be signed: any different digest needs a hidden secret somewhere.'
+    : 'Both secrets are now exposed at '+both+' position(s) (red). An attacker can sign any digest that matches the signed messages at the remaining positions: '+forgeable+' of the 256 toy digests are forgeable. Signing the complement of A exposes all 8 positions and all 256 digests.';
+  drawLamport();
+}
+$('lamSignA').addEventListener('click',function(){lamSign(lamA,'A')});
+$('lamSignB').addEventListener('click',function(){lamSign(lamB,'B')});
+$('lamReset').addEventListener('click',function(){lamSigned={};$('fig2Title').textContent='Figure 1: Lamport signing an 8-bit digest, nothing signed yet';$('lamNote').textContent='Fresh key pair. Sign message A, then message B, and watch the forgery space open.';drawLamport()});
+drawLamport();
+
+/* Figure 2 + w slider */
+var wVals=[2,4,8,16,256];
+function wotsParams(n,w){
+  var lg=Math.log2(w), len1=Math.ceil(8*n/lg);
+  var len2=Math.floor(Math.log2(len1*(w-1))/lg)+1;
+  return {len1:len1,len2:len2,len:len1+len2};
+}
+function drawChain(){
+  var d=+$('digitSlider').value, W=920,H=190,s=svgOpen(W,H);
+  var x0=60,x1=W-60,step=(x1-x0)/15;
+  s+='<text x="6" y="26" font-size="15" font-weight="600">Chain positions 0 to 15 (w = 16): secret start, revealed element, public end</text>';
+  for(var i=0;i<16;i++){
+    var x=x0+i*step;
+    if(i<15) s+='<line x1="'+(x+17)+'" y1="92" x2="'+(x+step-17)+'" y2="92" stroke="var(--math-blue)" stroke-width="2"/><path d="M '+(x+step-24)+' 87 L '+(x+step-16)+' 92 L '+(x+step-24)+' 97" fill="none" stroke="var(--math-blue)" stroke-width="2"/>';
+    var fill=i===0?'var(--math-orange)':(i===d?'var(--math-gold)':(i===15?'var(--math-teal)':'var(--math-blue)'));
+    var op=(i===0||i===d||i===15)?0.95:0.30;
+    s+='<circle cx="'+x+'" cy="92" r="16" fill="'+fill+'" opacity="'+op+'"/>';
+    s+='<text x="'+x+'" y="97" text-anchor="middle" font-size="13" class="mono-t" style="fill:'+((i===0||i===d||i===15)?'#fff':'var(--math-ink)')+'">'+i+'</text>';
+    if(i===0) s+='<text x="'+x+'" y="132" text-anchor="middle" font-size="13">secret</text>';
+    if(i===d&&d!==0&&d!==15) s+='<text x="'+x+'" y="132" text-anchor="middle" font-size="13" font-weight="600">revealed</text>';
+    if(i===15) s+='<text x="'+x+'" y="132" text-anchor="middle" font-size="13">public end</text>';
+  }
+  s+='<text x="'+(W/2)+'" y="166" text-anchor="middle" font-size="14" class="sub-t">Verifier hashes forward '+(15-d)+' step(s) from position '+d+' to reach the public end at position 15</text>';
+  s+='</svg>'; $('fig3').innerHTML=s;
+  $('fig3Title').textContent='Figure 2: One Winternitz chain, w = 16, signing digit '+d;
+  $('digitNote').textContent='Digit '+d+' revealed. From here an attacker can hash forward and sign any digit from '+d+' to 15 on this chain, but no digit below '+d+'. The checksum chains exist to make that forward freedom useless: raising a message digit lowers the checksum, which would require moving backward on a checksum chain.';
+}
+$('digitSlider').addEventListener('input',drawChain);
+function drawW(){
+  var w=wVals[+$('wSlider').value], p=wotsParams(32,w);
+  $('wTitle').textContent='Winternitz parameter w = '+w;
+  $('roChains').textContent=p.len+' ('+p.len1+' + '+p.len2+')';
+  $('roSig').textContent=(p.len*32).toLocaleString('en-US')+' B';
+  $('roWork').textContent=(p.len*(w-1)).toLocaleString('en-US');
+  $('roAvg').textContent=Math.round(p.len*(w-1)/2).toLocaleString('en-US');
+}
+$('wSlider').addEventListener('input',drawW);
+drawChain(); drawW();
+
+/* Figure 3: Merkle */
+var merkleLeaf=5;
+function drawMerkle(){
+  var h=+$('hSlider').value, leaves=Math.pow(2,h);
+  if(merkleLeaf>=leaves) merkleLeaf=leaves-1;
+  var W=920, levelH=64, H=(h+1)*levelH+56, s=svgOpen(W,H);
+  var pos={};
+  function nodeXY(level,idx){ /* level 0 = leaves */
+    var count=Math.pow(2,h-level);
+    return {x:(idx+0.5)*(W/count), y:44+(h-level)*levelH};
+  }
+  var pathSet={}, climbSet={};
+  var idx=merkleLeaf;
+  for(var lv=0;lv<h;lv++){ pathSet[lv+':'+(idx^1)]=1; climbSet[lv+':'+idx]=1; idx=Math.floor(idx/2); }
+  climbSet[h+':0']=1;
+  for(var level=0;level<h;level++){
+    var cnt=Math.pow(2,h-level);
+    for(var i=0;i<cnt;i++){
+      var a=nodeXY(level,i), par=nodeXY(level+1,Math.floor(i/2));
+      var on=climbSet[level+':'+i]||pathSet[level+':'+i];
+      s+='<line x1="'+a.x+'" y1="'+(a.y-14)+'" x2="'+par.x+'" y2="'+(par.y+14)+'" stroke="'+(on?'var(--math-gold)':'var(--math-line)')+'" stroke-width="'+(on?2.6:1.4)+'"/>';
+    }
+  }
+  for(var level2=0;level2<=h;level2++){
+    var cnt2=Math.pow(2,h-level2);
+    for(var j=0;j<cnt2;j++){
+      var p=nodeXY(level2,j);
+      var isLeaf=level2===0, isSel=isLeaf&&j===merkleLeaf, isPath=pathSet[level2+':'+j], isClimb=climbSet[level2+':'+j], isRoot=level2===h;
+      var fill=isRoot?'var(--math-teal)':(isSel?'var(--math-gold)':(isPath?'var(--math-gold)':(isClimb?'var(--math-blue)':'var(--color-code-bg)')));
+      var op=isPath?0.55:1;
+      var label=isRoot?'root':(isLeaf?String(j):'');
+      s+='<g '+(isLeaf?'class="clickable" data-leaf="'+j+'"':'')+'><circle cx="'+p.x+'" cy="'+p.y+'" r="'+(isRoot?17:14)+'" fill="'+fill+'" fill-opacity="'+op+'" stroke="'+(isSel?'var(--math-gold)':'var(--math-line)')+'" stroke-width="'+(isSel?3:1.4)+'"/>';
+      if(label) s+='<text x="'+p.x+'" y="'+(p.y+4.5)+'" text-anchor="middle" font-size="'+(isRoot?11:12)+'" class="mono-t" style="fill:'+((isRoot||isSel)?'#fff':'var(--math-ink)')+'">'+label+'</text>';
+      s+='</g>';
+      if($('pathLabels').checked&&(isPath||isClimb)&&!isLeaf&&!isRoot){
+        s+='<text x="'+(p.x+19)+'" y="'+(p.y+4)+'" font-size="12" class="sub-t">'+(isPath?'path node, level '+level2:'recomputed, level '+level2)+'</text>';
+      }
+    }
+  }
+  s+='<text x="6" y="24" font-size="15" font-weight="600">Click a leaf: gold siblings form the authentication path, blue nodes are recomputed</text>';
+  s+='</svg>'; $('fig4').innerHTML=s;
+  var nodes=$('fig4').querySelectorAll('[data-leaf]');
+  for(var q=0;q<nodes.length;q++) nodes[q].addEventListener('click',function(){merkleLeaf=+this.getAttribute('data-leaf');drawMerkle()});
+  $('fig4Title').textContent='Figure 3: Merkle tree of height h = '+h+', leaf '+merkleLeaf+' selected, authentication path in gold';
+  $('merkleNote').textContent='Height h = '+h+' gives 2^'+h+' = '+leaves+' one-time keys under one root. Signing with leaf '+merkleLeaf+' attaches '+h+' authentication path node(s), '+(h*32)+' bytes at n = 32. Verification hashes the leaf value with its sibling, then that result with the next sibling, '+h+' times, and compares the outcome with the published root.';
+}
+$('hSlider').addEventListener('input',drawMerkle);
+$('pathLabels').addEventListener('change',drawMerkle);
+drawMerkle();
+
+/* Figure 4: stateful signer */
+var counter=0, spent={}, reused=false;
+function drawState(){
+  var W=920,H=210,s=svgOpen(W,H);
+  s+='<text x="6" y="26" font-size="15" font-weight="600">16 leaves, counter = next leaf index. Gold = spent, red = signed twice</text>';
+  for(var i=0;i<16;i++){
+    var x=30+i*((W-60)/16), w=(W-60)/16-8;
+    var fill=reused&&spent[i]===2?'var(--math-red)':(spent[i]?'var(--math-gold)':'var(--math-teal)');
+    var op=spent[i]?0.95:0.30;
+    s+='<rect x="'+x+'" y="52" width="'+w+'" height="62" rx="8" fill="'+fill+'" opacity="'+op+'" '+(i===counter?'stroke="var(--math-ink)" stroke-width="2.6"':'')+'/>';
+    s+='<text x="'+(x+w/2)+'" y="89" text-anchor="middle" font-size="14" class="mono-t" style="fill:'+(spent[i]?'#fff':'var(--math-ink)')+'">'+i+'</text>';
+    if(i===counter) s+='<text x="'+(x+w/2)+'" y="140" text-anchor="middle" font-size="12.5" font-weight="600">next</text>';
+  }
+  s+='<text x="'+(W/2)+'" y="182" text-anchor="middle" font-size="14.5" class="sub-t">Counter stored in the signer: '+counter+' of 16 leaves used</text>';
+  s+='</svg>'; $('fig6').innerHTML=s;
+  $('fig6Title').textContent='Figure 4: A stateful signer, counter at leaf '+counter+' of 16'+(reused?', one leaf signed twice':'');
+}
+$('signBtn').addEventListener('click',function(){
+  if(counter>=16){$('stateNote').textContent='Tree exhausted: all 16 leaves are spent. This key can never sign again; a new key pair, with a new root, must be published. In LMS, HSS layers exist to postpone this day.';return;}
+  spent[counter]=(spent[counter]||0)+1;
+  if(spent[counter]===2){reused=true;$('stateNote').textContent='Leaf '+counter+' has now signed two different messages. Two chain positions per Winternitz chain are public, and forgery is on the table. Both signatures verify; nothing alarms. This is the state problem of Step 7, in one click.';}
+  else $('stateNote').textContent='Signed with leaf '+counter+', counter advanced to '+(counter+1)+' and stored before the signature was released. That ordering, store then release, is the entire safety argument.';
+  counter++; drawState();
+});
+$('reuseBtn').addEventListener('click',function(){
+  if(counter===0){$('stateNote').textContent='Nothing to roll back yet: sign a few messages first, then restore the backup.';return;}
+  counter=Math.max(0,counter-3);
+  $('stateNote').textContent='Backup restored: the counter rolled back to '+counter+', but leaves '+counter+' onward have already signed messages in the real world. The signer does not know. Press Sign a message and watch a spent leaf sign again.';
+  drawState();
+});
+$('stateReset').addEventListener('click',function(){counter=0;spent={};reused=false;$('stateNote').textContent='Fresh key, counter at 0. Sign a few messages, then try the backup restore.';drawState()});
+drawState();
+
+/* Figure 5: FORS */
+var forsExposed={}, forsCurrent=[], forsCount=0;
+function drawFors(){
+  var k=4,a=3,per=8,W=920,H=280,s=svgOpen(W,H);
+  s+='<text x="6" y="26" font-size="15" font-weight="600">k = 4 trees, each with 2^3 = 8 secret leaves; gold = revealed now, red = revealed earlier</text>';
+  for(var t=0;t<k;t++){
+    var gx=20+t*((W-40)/k), gw=(W-40)/k-16;
+    s+='<text x="'+(gx+gw/2)+'" y="58" text-anchor="middle" font-size="13.5" class="sub-t">tree '+(t+1)+', root R'+(t+1)+'</text>';
+    s+='<circle cx="'+(gx+gw/2)+'" cy="82" r="13" fill="var(--math-teal)"/><text x="'+(gx+gw/2)+'" y="86.5" text-anchor="middle" font-size="11" class="mono-t" style="fill:#fff">R'+(t+1)+'</text>';
+    for(var i=0;i<per;i++){
+      var x=gx+(i%4)*(gw/4)+3, y=118+Math.floor(i/4)*56, w=gw/4-6;
+      var key=t+':'+i, cur=forsCurrent.indexOf(key)>=0, old=forsExposed[key]&&!cur;
+      var fill=cur?'var(--math-gold)':(old?'var(--math-red)':'var(--math-orange)');
+      var op=(cur||old)?0.95:0.28;
+      s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="42" rx="6" fill="'+fill+'" opacity="'+op+'"/>';
+      s+='<text x="'+(x+w/2)+'" y="'+(y+27)+'" text-anchor="middle" font-size="12.5" class="mono-t" style="fill:'+((cur||old)?'#fff':'var(--math-ink)')+'">'+i+'</text>';
+    }
+  }
+  var exposed=Object.keys(forsExposed).length;
+  s+='<text x="'+(W/2)+'" y="258" text-anchor="middle" font-size="14.5" class="sub-t">Signatures under this FORS key: '+forsCount+'; exposed leaves: '+exposed+' of 32</text>';
+  s+='</svg>'; $('fig8a').innerHTML=s;
+}
+$('forsBtn').addEventListener('click',function(){
+  forsCurrent=[];
+  for(var t=0;t<4;t++){var leaf=Math.floor(Math.random()*8);var key=t+':'+leaf;forsCurrent.push(key);forsExposed[key]=1;}
+  forsCount++;
+  var exposed=Object.keys(forsExposed).length;
+  $('forsNote').textContent='Signature '+forsCount+' under this FORS key. Exposed leaves so far: '+exposed+' of 32. A forger targeting a new digest needs the selected leaf exposed in all 4 trees at once; with a fraction f exposed per tree, a random digest is forgeable with probability about f^4, here roughly '+Math.pow(exposed/32,4).toFixed(4)+'. Real FORS uses k = 14 to 35 trees, which is what makes this erosion acceptable.';
+  drawFors();
+});
+$('forsReset').addEventListener('click',function(){forsExposed={};forsCurrent=[];forsCount=0;$('forsNote').textContent='Fresh FORS key. Sign repeatedly and watch the exposed fraction grow slowly.';drawFors()});
+drawFors();
+
+/* Figure 6: hypertree */
+function drawHyper(){
+  var d=+$('dSlider').value, W=920, rowH=58, H=(d+2)*rowH+30, s=svgOpen(W,H);
+  s+='<text x="6" y="26" font-size="15" font-weight="600">Certification path from FORS root (bottom) to the public root (top)</text>';
+  function row(y,label,sub,fill){
+    var out='<rect x="240" y="'+y+'" width="440" height="42" rx="8" fill="'+fill+'" opacity="0.9"/>';
+    out+='<text x="460" y="'+(y+27)+'" text-anchor="middle" font-size="14.5" font-weight="600" style="fill:#fff">'+label+'</text>';
+    out+='<text x="700" y="'+(y+27)+'" font-size="13" class="sub-t">'+sub+'</text>';
+    return out;
+  }
+  var y=44;
+  s+=row(y,'Public root (top XMSS tree root)','in the public key','var(--math-teal)'); y+=rowH;
+  for(var layer=d;layer>=1;layer--){
+    s+='<line x1="460" y1="'+(y-rowH+42)+'" x2="460" y2="'+y+'" stroke="var(--math-gold)" stroke-width="2.6"/>';
+    s+=row(y,'Layer '+layer+': WOTS+ signature + auth path','certifies the root below','var(--math-blue)');
+    y+=rowH;
+  }
+  s+='<line x1="460" y1="'+(y-rowH+42)+'" x2="460" y2="'+y+'" stroke="var(--math-gold)" stroke-width="2.6"/>';
+  s+=row(y,'FORS signature','signs the message digest','var(--math-gold)');
+  s+='</svg>'; $('fig8b').innerHTML=s;
+  $('fig8bTitle').textContent='Figure 6: The certification path, d = '+d+' hypertree layer(s) shown';
+  $('hyperNote').textContent='With d = '+d+' layer(s), every signature carries '+d+' WOTS+ signature(s) and '+d+' authentication path(s) to walk from the FORS root up to the public root. SLH-DSA-128s uses d = 7 layers of height 9; SLH-DSA-128f uses d = 22 layers of height 3, which signs faster because each subtree is tiny, at the cost of 22 WOTS+ signatures per signature instead of 7.';
+}
+$('dSlider').addEventListener('input',drawHyper);
+drawHyper();
+
+/* Figure 7: sizes log scale */
+var sizeData={
+ '128':[['Ed25519 (reference)',64,'orange'],['LMS h=10, w=8',1452,'teal'],['XMSS h=10',2500,'blue'],['SLH-DSA-128s',7856,'gold'],['SLH-DSA-128f',17088,'gold']],
+ '192':[['Ed25519 (reference)',64,'orange'],['LMS h=10, w=8',1452,'teal'],['XMSS h=10',2500,'blue'],['SLH-DSA-192s',16224,'gold'],['SLH-DSA-192f',35664,'gold']],
+ '256':[['Ed25519 (reference)',64,'orange'],['LMS h=10, w=8',1452,'teal'],['XMSS h=10',2500,'blue'],['SLH-DSA-256s',29792,'gold'],['SLH-DSA-256f',49856,'gold']]
+};
+function drawSizes(level){
+  var rows=sizeData[level], maxLog=Math.log10(49856), html='';
+  for(var i=0;i<rows.length;i++){
+    var pct=(Math.log10(rows[i][1])/maxLog*100).toFixed(1);
+    html+='<div class="bar-row"><span>'+rows[i][0]+'</span><div class="bar-track"><div class="bar-fill '+rows[i][2]+'" style="width:'+pct+'%"></div></div><span class="mono-t" style="font-family:IBM Plex Mono,monospace">'+rows[i][1].toLocaleString('en-US')+' B</span></div>';
+  }
+  $('fig9').innerHTML=html;
+  $('fig9Title').textContent='Figure 7: Signature sizes at the '+level+'-bit level, logarithmic scale';
+}
+var levelBtns=document.querySelectorAll('[data-level]');
+for(var b=0;b<levelBtns.length;b++) levelBtns[b].addEventListener('click',function(){
+  for(var q=0;q<levelBtns.length;q++) levelBtns[q].setAttribute('aria-pressed','false');
+  this.setAttribute('aria-pressed','true');
+  drawSizes(this.getAttribute('data-level'));
+});
+drawSizes('128');
+`} />
