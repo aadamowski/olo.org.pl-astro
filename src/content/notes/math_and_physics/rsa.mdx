@@ -1,0 +1,749 @@
+---
+title: "RSA: keys, padding and attacks"
+tocDepth: 2
+initial_date: 2026-12-15
+update_date: 2026-12-15
+---
+
+<style is:global>{`
+/* ===== Palette for the RSA note =====
+   Accent + neutral tokens come from /styles/math.css (--math-*), chosen by
+   perceptual distance (CIELAB dE 0-13.8, the harmonization tolerance the other
+   notes use): teal/orange/blue/gold/red -> --math-* and their -soft fills,
+   ink/ink2/ink3/line -> the shared neutrals. Dark mode is handled there.
+   Only the theme-invariant fills (blk / blk-ink / rbred-soft), the cool-soft
+   fill (blue-soft) and the surface aliases are note-local. */
+:root {
+  --px-surface: var(--color-bg);
+  --px-surface2: var(--color-code-bg);
+  --px-blue-soft: #e3ecfd;
+  --px-rbred-soft: #3a1a16;
+  --px-blk: #04070a;
+  --px-blk-ink: #eef4f7;
+  --px-on-accent: #ffffff;
+}
+:root[data-theme="dark"] {
+  --px-blue-soft: #1a2a47;
+  --px-on-accent: #0d1216;
+}
+
+
+
+
+
+
+.px .wrap {max-width:1020px;margin:0 auto;padding:0 20px 80px}
+
+
+
+
+
+
+
+.px .lede {font-size:clamp(1.08rem,2.4vw,1.28rem);color:var(--math-ink2);line-height:1.55;max-width:46em}
+
+
+.px .kicker {font-family: var(--font-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--math-teal);font-weight:600;margin-bottom:16px}
+
+.px .keybox {margin:28px 0 8px;background:var(--math-teal-soft);border:1px solid var(--math-line);border-radius:10px;padding:20px 22px}
+
+.px .keybox strong {color:var(--math-teal)}
+
+.px .keybox p {margin:0}
+
+.px .toc {display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 6px}
+
+.px .toc a {display:inline-flex;align-items:center;min-height:36px;text-decoration:none;color:var(--math-ink2);border:1px solid var(--math-line);background:var(--color-bg);border-radius:999px;padding:6px 13px;font-size:.86rem;font-weight:500}
+
+.px .toc a:hover {color:var(--math-teal);border-color:var(--math-teal)}
+
+.px section.step {margin-top:64px;scroll-margin-top:20px}
+
+.px .stepnum {font-family: var(--font-mono);font-size:.8rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--math-orange);margin-bottom:8px}
+
+.px .diagram {background:var(--color-bg);border:1px solid var(--math-line);border-radius:12px;padding:16px 16px 10px;margin-top:18px}
+
+.px .figcap {font-size:.88rem;color:var(--math-ink2);padding:8px 2px 6px;line-height:1.55}
+
+.px .figtitle {font-family: var(--font-body);font-weight:700;font-size:1rem;margin:0 0 12px;color:var(--math-ink)}
+
+.px .readbox {background:var(--color-code-bg);border-radius:10px;padding:16px 18px;margin-top:16px}
+
+.px .readbox h3 {margin-bottom:8px;font-family: var(--font-body);font-size:.95rem}
+
+.px .readbox ul {margin:0;padding-left:20px}
+
+.px .readbox li {margin-bottom:6px;font-size:.96rem}
+
+.px .callout {border:1px solid var(--math-line);background:var(--math-gold-soft);border-radius:8px;padding:14px 18px;margin:18px 0;font-size:.97rem}
+
+.px .callout p {margin:0}
+
+.px .sliderrow {display:grid;grid-template-columns:1fr;gap:4px;margin:14px 0 2px}
+
+@media(min-width:640px) {
+.px .sliderrow {grid-template-columns:max-content 1fr;align-items:center;gap:14px}
+
+}
+
+.px .sliderrow label {font-weight:600;font-size:.95rem}
+
+.px input[type=range] {width:100%;min-width:0;height:36px;accent-color:var(--math-teal);cursor:pointer}
+
+@media(min-width:640px) {
+.px input[type=range] {min-width:0}
+
+}
+
+.px .readouts {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0 6px}
+
+.px .ro {background:var(--color-code-bg);border-radius:8px;padding:10px 12px;min-width:0}
+
+.px .ro b {display:block;font-family: var(--font-mono);font-size:1.05rem;line-height:1.35;color:var(--math-ink);overflow-wrap:anywhere}
+
+.px .ro span {font-size:.78rem;color:var(--math-ink2);text-transform:uppercase;letter-spacing:.04em}
+
+.px .basetoggle {display:flex;align-items:center;gap:8px;font-size:.92rem;font-weight:500;color:var(--math-ink2);padding:8px 6px 2px;cursor:pointer;min-height:36px}
+
+.px .basetoggle input {width:18px;height:18px;accent-color:var(--math-teal);cursor:pointer;flex:none;margin:0}
+
+.px table.formulas {width:100%;border-collapse:collapse;table-layout:fixed;margin:16px 0;background:var(--color-bg);font-size:1rem}
+
+.px table.formulas th, .px table.formulas td {border:1px solid var(--math-line);padding:12px 14px;text-align:left;vertical-align:top;line-height:1.6}
+
+.px table.formulas th {background:var(--color-code-bg);font-weight:600;width:32%}
+
+.px table.data {width:100%;border-collapse:collapse;margin:16px 0;background:var(--color-bg);font-size:.95rem}
+
+.px table.data th, .px table.data td {border:1px solid var(--math-line);padding:10px 12px;text-align:left;vertical-align:top;line-height:1.5}
+
+.px table.data th {background:var(--color-code-bg)}
+
+.px math {font-family: "STIX Two Math","Cambria Math",serif"Cambria Math",serif;font-size:1.06em}
+
+.px table.formulas math {margin:6px 0;line-height:1.6}
+
+.px .eqwrap {overflow-x:auto;padding:2px 0}
+
+
+
+
+.px .warn {color:var(--math-red);font-weight:600}
+
+.px .btns {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+
+.px .btn {font-family: var(--font-body);font-size:.92rem;font-weight:600;border:1px solid var(--math-line);background:var(--color-bg);color:var(--math-ink);border-radius:999px;padding:8px 15px;cursor:pointer;min-height:38px}
+
+.px .btn:hover {border-color:var(--math-teal);color:var(--math-teal)}
+
+.px .btn:disabled {opacity:.42;cursor:default;color:var(--math-ink)}
+
+.px .btn.primary {background:var(--math-teal);border-color:var(--math-teal);color:var(--px-on-accent)}
+
+.px .btn.primary:hover {color:var(--px-on-accent);opacity:.92}
+
+.px .btn.danger:hover {border-color:var(--math-red);color:var(--math-red)}
+
+.px .btn[aria-pressed="true"] {background:var(--math-teal);border-color:var(--math-teal);color:var(--px-on-accent)}
+
+.px .verdict {border-radius:10px;padding:14px 18px;margin-top:14px;font-size:.97rem;border:1px solid var(--math-line);background:var(--color-code-bg)}
+
+.px .verdict p {margin:0}
+
+.px code {font-family: var(--font-mono);font-size:.88em;background:var(--color-code-bg);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+
+.px .note {font-size:.97rem;margin-top:10px;min-height:3em}
+
+.px .flow {display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 0}
+
+.px .fbox {flex:1 1 130px;border:1px solid var(--math-line);border-radius:10px;padding:12px 14px;background:var(--color-code-bg);min-width:0}
+
+.px .fbox b {display:block;font-family: var(--font-mono);font-size:1.15rem;color:var(--math-ink);overflow-wrap:anywhere}
+
+.px .fbox span {font-size:.82rem;color:var(--math-ink2)}
+
+.px .fbox.secret {background:var(--math-orange-soft)}
+ .px .fbox.public {background:var(--math-teal-soft)}
+
+.px .fbox.msg {background:var(--px-blue-soft)}
+ .px .fbox.cipher {background:var(--math-gold-soft)}
+
+.px .fbox.danger {background:var(--math-red-soft)}
+
+.px .farrow {align-self:center;font-weight:700;color:var(--math-ink2);font-size:1.1rem}
+
+.px .bytebar {display:flex;width:100%;height:52px;border:1px solid var(--math-line);border-radius:8px;overflow:hidden;margin:10px 0 6px;background:var(--color-code-bg)}
+
+.px .seg {display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;overflow-wrap:anywhere;padding:2px 1px;text-align:center;font-family: var(--font-mono);font-size:.78rem;font-weight:600;color:var(--math-ink);border-right:1px solid var(--math-line);line-height:1.25}
+
+.px .seg:last-child {border-right:none}
+
+.px .seg.teal {background:var(--math-teal-soft)}
+ .px .seg.orange {background:var(--math-orange-soft)}
+
+.px .seg.blue {background:var(--px-blue-soft)}
+ .px .seg.gold {background:var(--math-gold-soft)}
+
+.px .seg.red {background:var(--math-red-soft)}
+ .px .seg.grey {background:var(--color-code-bg)}
+
+.px .seg.hl {outline:3px solid var(--math-orange);outline-offset:-3px}
+
+.px .legend {display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.88rem;color:var(--math-ink2);padding:4px 2px 8px}
+
+.px .legend span {display:inline-flex;align-items:center;gap:6px}
+
+.px .sw {width:14px;height:14px;border-radius:3px;border:1px solid var(--math-line);display:inline-block;flex:none}
+
+.px .steplist {margin:10px 0;padding:0;list-style:none}
+
+.px .steplist li {border:1px solid var(--math-line);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--color-bg);font-size:.97rem;color:var(--math-ink2)}
+
+.px .steplist li.on {border-color:var(--math-orange);background:var(--math-orange-soft);color:var(--math-ink);font-weight:500}
+
+.px .steplist li.done {color:var(--math-ink)}
+
+.px .bar-row {display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;margin:10px 0;font-size:.93rem}
+
+@media(max-width:640px) {
+.px .bar-row {grid-template-columns:104px 1fr 76px;font-size:.86rem}
+
+}
+
+.px .bar-track {background:var(--color-code-bg);border-radius:6px;height:24px;position:relative}
+
+.px .bar-fill {height:100%;border-radius:6px;background:var(--math-teal);min-width:3px}
+
+.px .bar-fill.gold {background:var(--math-gold)}
+ .px .bar-fill.blue {background:var(--math-blue)}
+ .px .bar-fill.orange {background:var(--math-orange)}
+
+@media(max-width:640px) {
+
+ .px table.formulas, .px table.formulas tbody, .px table.formulas tr, .px table.formulas th, .px table.formulas td {display:block;width:auto}
+
+ .px table.formulas th {border-bottom:none}
+
+ .px table.formulas td {border-top:none}
+
+ .px table.data, .px table.data tbody, .px table.data tr, .px table.data th, .px table.data td {display:block;width:auto}
+
+ .px table.data th {border-bottom:none}
+
+ .px table.data td {border-top:none}
+
+ .px math {font-size:.98em}
+
+ .px .seg {font-size:.72rem}
+
+
+}
+
+
+`}</style>
+
+<div class="px">
+<header class="hero">
+<div class="kicker">Public-key cryptography: factoring as a trapdoor</div>
+<p class="lede">RSA, published by Rivest, Shamir and Adleman in 1978, was the first practical public-key cryptosystem and is still everywhere: TLS certificates, code signing, smart cards. Its core is one line of arithmetic, raising a number to a power modulo a product of two primes. Everything else in this page exists because that one line, used raw, is not secure. The full arc runs from key generation through encryption and signatures, then through the padding modes that make RSA usable in practice (PKCS #1 v1.5, OAEP and PSS) and the attacks that forced each of them into existence.</p>
+<div class="keybox"><p><strong>The one-sentence idea.</strong> Multiplying two large primes is easy and factoring their product back apart is hard, so the product can be public while the factors stay secret, and that asymmetry lets anyone encrypt or verify while only the key holder can decrypt or sign.</p></div>
+<p style="margin-top:18px">Colour code used throughout: <span style="color:var(--math-orange);font-weight:600">secret values are orange</span>, <span style="color:var(--math-teal);font-weight:600">public values are teal</span>, <span style="color:var(--math-blue);font-weight:600">messages and plaintext are blue</span>, <span style="color:var(--math-gold);font-weight:600">ciphertext and signatures are gold</span>, and <span style="color:var(--math-red);font-weight:600">attacks and danger are red</span>.</p>
+</header>
+</div>
+
+## 1 — Easy one way, hard back, unless you know the secret
+
+<div class="px">
+<p><strong>Public-key cryptography</strong> splits the key into two halves: a public key that anyone may know, used to encrypt messages or verify signatures, and a private key that only the owner holds, used to decrypt or sign. Before the 1970s all cryptography was symmetric, meaning both parties needed the same secret key in advance. Public-key schemes removed that requirement, and RSA was the first complete example covering both encryption and signatures.</p>
+<p>The engine is a <strong>one-way function with a trapdoor</strong>. A one-way function is easy to compute and hard to invert. A trapdoor is extra secret information that makes inversion easy for whoever holds it, and only for them. RSA builds its trapdoor out of factoring. A <strong>prime</strong> is an integer greater than 1 whose only divisors are 1 and itself. Multiplying two large primes together takes microseconds. Given only the product, recovering the two primes (factoring) is, for a product of a few thousand bits, beyond every known classical algorithm. The product is the public part; the factors are the trapdoor.</p>
+<p>Three definitions carry the whole scheme. The <strong>modulus</strong> is the product <math><mi>n</mi><mo>=</mo><mi>p</mi><mi>q</mi></math> of the two secret primes; arithmetic modulo <math><mi>n</mi></math> means keeping only the remainder after division by <math><mi>n</mi></math>, so every value lives in the range from 0 to <math><mi>n</mi><mo>−</mo><mn>1</mn></math>. <strong>Euler's totient</strong> <math><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> counts the integers between 1 and <math><mi>n</mi></math> that are <strong>coprime</strong> to <math><mi>n</mi></math>, meaning they share no common divisor with <math><mi>n</mi></math> other than 1. For a product of two distinct primes the totient has the simple form <math><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mo>(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo>)</mo></math>, and computing it requires knowing the factors. That is the trapdoor in algebraic form: whoever knows <math><mi>p</mi></math> and <math><mi>q</mi></math> can compute <math><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> and build the private key; whoever sees only <math><mi>n</mi></math> cannot, without factoring.</p>
+<div class="flow" aria-label="Trapdoor summary">
+<div class="fbox secret"><span>secret primes</span><b>p and q</b><span>chosen at random, kept private</span></div>
+<div class="farrow" aria-hidden="true">→</div>
+<div class="fbox public"><span>public modulus</span><b>n = p × q</b><span>multiplication is easy</span></div>
+<div class="farrow" aria-hidden="true">→</div>
+<div class="fbox danger"><span>attacker sees n only</span><b>factor n?</b><span>no known fast classical method</span></div>
+</div>
+<div class="readbox">
+<h3>How to read this page</h3>
+<ul>
+<li>Toy keys use two-digit primes so every number fits on screen and can be checked by hand. Real keys use primes of about 1024 bits each for a 2048-bit modulus.</li>
+<li>Padding means a reversible encoding applied to the message before the RSA operation, and removed after it. Steps 6 to 8 are entirely about padding, because padding is where RSA security is won and lost.</li>
+<li>Byte counts use <math><mi>k</mi></math> for the modulus length in bytes: <math><mi>k</mi><mo>=</mo><mn>256</mn></math> for a 2048-bit key, since <math><mn>2048</mn><mo>/</mo><mn>8</mn><mo>=</mo><mn>256</mn></math>.</li>
+</ul></div>
+</div>
+
+## 2 — Two primes, one public exponent, one private exponent
+
+<div class="px">
+<p>Key generation has four moves. First, choose two large random primes <math><mi>p</mi></math> and <math><mi>q</mi></math> of similar size and form the modulus <math><mi>n</mi><mo>=</mo><mi>p</mi><mi>q</mi></math>. Second, compute the totient <math><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mo>(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo>)</mo></math>. Third, choose the <strong>public exponent</strong> <math><mi>e</mi></math>, any integer coprime to <math><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></math>; in practice <math><mi>e</mi><mo>=</mo><mn>65537</mn></math> almost always, for reasons Step 9 explains. Fourth, compute the <strong>private exponent</strong> <math><mi>d</mi></math> as the <strong>modular inverse</strong> of <math><mi>e</mi></math> modulo <math><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></math>, meaning the number <math><mi>d</mi></math> with <math><mi>e</mi><mi>d</mi><mo>≡</mo><mn>1</mn><mo> (mod </mo><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo></math>. The inverse exists exactly because <math><mi>e</mi></math> is coprime to <math><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></math>, and the <strong>extended Euclidean algorithm</strong> finds it: run the Euclidean algorithm on <math><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> and <math><mi>e</mi></math> to confirm their greatest common divisor is 1, then unwind the divisions to express 1 as a combination of the two, whose coefficient of <math><mi>e</mi></math> is <math><mi>d</mi></math>.</p>
+<p>The public key is the pair <math><mo>(</mo><mi>n</mi><mo>,</mo><mi>e</mi><mo>)</mo></math>. The private key is <math><mi>d</mi></math>, usually stored together with <math><mi>p</mi></math> and <math><mi>q</mi></math> for the speedup in Step 9. Publishing <math><mi>n</mi></math> and <math><mi>e</mi></math> reveals neither <math><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> nor <math><mi>d</mi></math>, unless the attacker can factor <math><mi>n</mi></math>.</p>
+<table class="formulas">
+<tr><th>Worked example, every step shown</th><td><span class="eqwrap"><math display="block"><mi>p</mi><mo>=</mo><mn>61</mn><mspace width="1.5em"/><mi>q</mi><mo>=</mo><mn>53</mn><mspace width="1.5em"/><mi>n</mi><mo>=</mo><mn>61</mn><mo>×</mo><mn>53</mn><mo>=</mo><mn>3233</mn></math></span><span class="eqwrap"><math display="block"><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mo>(</mo><mn>61</mn><mo>−</mo><mn>1</mn><mo>)</mo><mo>×</mo><mo>(</mo><mn>53</mn><mo>−</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>60</mn><mo>×</mo><mn>52</mn><mo>=</mo><mn>3120</mn></math></span>Choose <math><mi>e</mi><mo>=</mo><mn>17</mn></math>. Coprime check by the Euclidean algorithm: <math><mn>3120</mn><mo>=</mo><mn>183</mn><mo>×</mo><mn>17</mn><mo>+</mo><mn>9</mn></math>, then <math><mn>17</mn><mo>=</mo><mn>1</mn><mo>×</mo><mn>9</mn><mo>+</mo><mn>8</mn></math>, then <math><mn>9</mn><mo>=</mo><mn>1</mn><mo>×</mo><mn>8</mn><mo>+</mo><mn>1</mn></math>, then <math><mn>8</mn><mo>=</mo><mn>8</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>0</mn></math>. The last nonzero remainder is 1, so the greatest common divisor is 1 and <math><mi>e</mi></math> is valid. Unwinding gives <math><mi>d</mi><mo>=</mo><mn>2753</mn></math>. Verification with all terms visible: <math><mi>e</mi><mi>d</mi><mo>=</mo><mn>17</mn><mo>×</mo><mn>2753</mn><mo>=</mo><mn>46801</mn></math>, and <math><mn>46801</mn><mo>=</mo><mn>15</mn><mo>×</mo><mn>3120</mn><mo>+</mo><mn>1</mn></math>, so <math><mi>e</mi><mi>d</mi><mo>≡</mo><mn>1</mn><mo> (mod </mo><mn>3120</mn><mo>)</mo></math> as required. Public key: <math><mo>(</mo><mn>3233</mn><mo>,</mo><mn>17</mn><mo>)</mo></math>. Private exponent: <math><mn>2753</mn></math>.</td></tr>
+</table>
+<div class="diagram">
+<p class="figtitle" id="fig1Title">Figure 1: Key generation with p = 61 and q = 53</p>
+<div class="flow">
+<div class="fbox secret"><span>secret prime p</span><b id="kgP">61</b></div>
+<div class="fbox secret"><span>secret prime q</span><b id="kgQ">53</b></div>
+<div class="fbox public"><span>public modulus n</span><b id="kgN">3233</b></div>
+<div class="fbox secret"><span>totient φ(n), secret</span><b id="kgPhi">3120</b></div>
+<div class="fbox public"><span>public exponent e</span><b id="kgE">17</b></div>
+<div class="fbox secret"><span>private exponent d</span><b id="kgD">2753</b></div>
+</div>
+<div class="sliderrow"><label for="pSlider">Prime p</label><input type="range" id="pSlider" min="0" max="13" step="1" value="13" /></div>
+<div class="sliderrow"><label for="qSlider">Prime q</label><input type="range" id="qSlider" min="0" max="13" step="1" value="11" /></div>
+<div class="sliderrow"><label for="eSlider">Public exponent e, valid choices only</label><input type="range" id="eSlider" min="0" max="20" step="1" value="2" /></div>
+<p class="note" id="kgNote"></p>
+</div>
+<p>Two details matter at real sizes. The primes must be generated unpredictably and tested for primality (probabilistic tests such as Miller-Rabin are standard), because a predictable or composite factor collapses the trapdoor. And <math><mi>p</mi></math> and <math><mi>q</mi></math> must not be too close together: if they are, <math><mi>n</mi></math> can be factored by searching near its square root (Fermat factoring). Modern key generation also sometimes computes <math><mi>d</mi></math> modulo <math><mi>λ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mtext>lcm</mtext><mo>(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo>)</mo></math>, the Carmichael function, which gives a smaller but equally valid private exponent; the condition that matters is <math><mi>e</mi><mi>d</mi><mo>≡</mo><mn>1</mn></math> modulo <math><mi>λ</mi><mo>(</mo><mi>n</mi><mo>)</mo></math>.</p>
+</div>
+
+## 3 — Raise to e to encrypt, raise to d to decrypt
+
+<div class="px">
+<p>A message is first encoded as an integer <math><mi>m</mi></math> with <math><mn>0</mn><mo>≤</mo><mi>m</mi><mo>&lt;</mo><mi>n</mi></math>. Encryption computes the ciphertext <math><mi>c</mi><mo>=</mo><msup><mi>m</mi><mi>e</mi></msup><mo> mod </mo><mi>n</mi></math> using only the public key. Decryption computes <math><msup><mi>c</mi><mi>d</mi></msup><mo> mod </mo><mi>n</mi></math> using the private exponent, and recovers <math><mi>m</mi></math>. The two operations are inverses because <math><mi>e</mi><mi>d</mi></math> is 1 plus a multiple of <math><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></math>.</p>
+<table class="formulas">
+<tr><th>Why decryption undoes encryption</th><td>Write <math><mi>e</mi><mi>d</mi><mo>=</mo><mn>1</mn><mo>+</mo><mi>t</mi><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> for some integer <math><mi>t</mi></math> (in the worked example, <math><mi>t</mi><mo>=</mo><mn>15</mn></math>). Then, keeping every term visible:<span class="eqwrap"><math display="block"><msup><mi>c</mi><mi>d</mi></msup><mo>=</mo><msup><mo>(</mo><msup><mi>m</mi><mi>e</mi></msup><mo>)</mo><mi>d</mi></msup><mo>=</mo><msup><mi>m</mi><mrow><mi>e</mi><mi>d</mi></mrow></msup><mo>=</mo><msup><mi>m</mi><mrow><mn>1</mn><mo>+</mo><mi>t</mi><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup><mo>=</mo><mi>m</mi><mo>×</mo><msup><mo>(</mo><msup><mi>m</mi><mrow><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup><mo>)</mo><mi>t</mi></msup></math></span><strong>Euler's theorem</strong> says that when <math><mi>m</mi></math> is coprime to <math><mi>n</mi></math>, <math><msup><mi>m</mi><mrow><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup><mo>≡</mo><mn>1</mn><mo> (mod </mo><mi>n</mi><mo>)</mo></math>, so the second factor is <math><msup><mn>1</mn><mi>t</mi></msup><mo>=</mo><mn>1</mn></math> and the result is <math><mi>m</mi></math> itself. The fuller reason, which also covers messages sharing a factor with <math><mi>n</mi></math>, runs prime by prime: by <strong>Fermat's little theorem</strong>, <math><msup><mi>m</mi><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>≡</mo><mn>1</mn><mo> (mod </mo><mi>p</mi><mo>)</mo></math> whenever <math><mi>p</mi></math> does not divide <math><mi>m</mi></math>, and <math><mi>p</mi><mo>−</mo><mn>1</mn></math> divides <math><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo></math>, so <math><msup><mi>m</mi><mrow><mi>e</mi><mi>d</mi></mrow></msup><mo>≡</mo><mi>m</mi><mo> (mod </mo><mi>p</mi><mo>)</mo></math>; the same holds modulo <math><mi>q</mi></math>, including the case where the prime divides <math><mi>m</mi></math> and both sides are 0. The <strong>Chinese remainder theorem</strong>, which says a value modulo <math><mi>p</mi><mi>q</mi></math> is pinned down by its values modulo <math><mi>p</mi></math> and modulo <math><mi>q</mi></math>, then gives <math><msup><mi>m</mi><mrow><mi>e</mi><mi>d</mi></mrow></msup><mo>≡</mo><mi>m</mi><mo> (mod </mo><mi>n</mi><mo>)</mo></math> for every message.</td></tr>
+</table>
+<p>Nobody computes <math><msup><mi>m</mi><mi>e</mi></msup></math> by multiplying <math><mi>e</mi></math> times; with a 2048-bit exponent that would be hopeless. The standard method is <strong>square-and-multiply</strong>: write the exponent in binary, repeatedly square the base modulo <math><mi>n</mi></math>, and multiply the running result by the current square whenever the corresponding exponent bit is 1. An exponent of <math><mi>b</mi></math> bits needs about <math><mi>b</mi></math> squarings and, on average, <math><mi>b</mi></math> halved multiplications, all on numbers smaller than <math><mi>n</mi></math>. Step through it below with the worked-example key.</p>
+<div class="diagram">
+<p class="figtitle" id="fig2Title">Figure 2: Square-and-multiply encrypting m = 65 with e = 17, modulo n = 3233</p>
+<ul class="steplist" id="smSteps"></ul>
+<div class="btns">
+<button class="btn primary" id="smNext">Next step</button>
+<button class="btn" id="smBack">Back</button>
+<button class="btn" id="smReset">Reset</button>
+</div>
+<div class="sliderrow"><label for="mSlider">Message number m</label><input type="range" id="mSlider" min="2" max="200" step="1" value="65" /></div>
+<p class="note" id="smNote"></p>
+</div>
+<p>Check the endpoint by hand for the default: <math><msup><mn>65</mn><mn>2</mn></msup><mo>=</mo><mn>4225</mn></math> and <math><mn>4225</mn><mo>−</mo><mn>3233</mn><mo>=</mo><mn>992</mn></math>, so <math><msup><mn>65</mn><mn>2</mn></msup><mo>≡</mo><mn>992</mn><mo> (mod </mo><mn>3233</mn><mo>)</mo></math>. Continuing the squarings gives <math><msup><mn>65</mn><mn>16</mn></msup><mo>≡</mo><mn>789</mn></math>, and since <math><mn>17</mn><mo>=</mo><mn>16</mn><mo>+</mo><mn>1</mn></math>, the ciphertext is <math><mn>789</mn><mo>×</mo><mn>65</mn><mo>=</mo><mn>51285</mn></math>, and <math><mn>51285</mn><mo>−</mo><mn>15</mn><mo>×</mo><mn>3233</mn><mo>=</mo><mn>51285</mn><mo>−</mo><mn>48495</mn><mo>=</mo><mn>2790</mn></math>. Decrypting, <math><msup><mn>2790</mn><mn>2753</mn></msup><mo> mod </mo><mn>3233</mn><mo>=</mo><mn>65</mn></math>, back to the start.</p>
+</div>
+
+## 4 — Hash first, then apply the private exponent
+
+<div class="px">
+<p>A signature reverses the direction: the private exponent is applied by the signer, the public exponent by anyone verifying. Concretely, hash the message with a cryptographic hash function <math><mi>H</mi></math> (a function mapping any input to a short fixed-length digest, easy to compute and hard to invert), encode the digest as a number, and compute the signature <math><mi>s</mi><mo>=</mo><msup><mi>H</mi><mo>(</mo><mi>m</mi><mo>)</mo><mi>d</mi></msup><mo> mod </mo><mi>n</mi></math> in schematic form. Verification raises the signature to <math><mi>e</mi></math>, recovering the encoded digest, and compares it with a freshly computed hash of the received message. Only the holder of <math><mi>d</mi></math> could have produced a value that unwraps to the correct digest.</p>
+<p>Hashing first does three jobs. It compresses messages of any length to one block smaller than <math><mi>n</mi></math>, so one RSA operation signs anything. It binds the signature to the exact message, since changing one bit changes the digest completely. And it blocks the algebraic structure of raw RSA: without hashing, signatures multiply just as ciphertexts do in Step 5, so a signature on a product could be assembled from signatures on the factors. With hashing, the signer never exponentiates a value the attacker chose directly, and the product of two digests is not the digest of anything useful.</p>
+<table class="formulas">
+<tr><th>Toy signature with the worked-example key</th><td>Suppose the encoded digest of some message is the number 123. Signing: <math><mi>s</mi><mo>=</mo><msup><mn>123</mn><mn>2753</mn></msup><mo> mod </mo><mn>3233</mn><mo>=</mo><mn>2746</mn></math>. Verifying: <math><msup><mn>2746</mn><mn>17</mn></msup><mo> mod </mo><mn>3233</mn><mo>=</mo><mn>123</mn></math>, matching the digest, so the signature is accepted. Both exponentiations were recomputed for this page; the pattern is exactly Step 3 with the exponents swapped.</td></tr>
+</table>
+<p>That schematic hides the encoding of the digest into a full-size block, which is signature padding, the subject of Step 8. The same warning applies on the encryption side: Steps 3 and 4 describe the raw RSA operation, sometimes called textbook RSA. The next step shows why textbook RSA must never be deployed as it stands.</p>
+</div>
+
+## 5 — Deterministic, malleable, and too small at small sizes
+
+<div class="px">
+<p>Textbook RSA has four structural defects, and every padding mode in this page exists to fix at least one of them.</p>
+<p><strong>Determinism.</strong> Encryption uses no randomness, so the same message always encrypts to the same ciphertext under the same key. An attacker who suspects the plaintext is one of a small set of candidates (a yes or no vote, a salary figure, a session key from a known list) simply encrypts each candidate with the public key and compares. This is a dictionary attack, and it needs no factoring at all.</p>
+<p><strong>Malleability.</strong> Raw RSA is multiplicatively homomorphic, meaning the product of two ciphertexts decrypts to the product of the two plaintexts: the encryption of <math><msub><mi>m</mi><mn>1</mn></msub></math> times the encryption of <math><msub><mi>m</mi><mn>2</mn></msub></math> equals the encryption of <math><msub><mi>m</mi><mn>1</mn></msub><msub><mi>m</mi><mn>2</mn></msub></math>, because <math><msup><msub><mi>m</mi><mn>1</mn></msub><mi>e</mi></msup><mo>×</mo><msup><msub><mi>m</mi><mn>2</mn></msub><mi>e</mi></msup><mo>=</mo><msup><mo>(</mo><msub><mi>m</mi><mn>1</mn></msub><msub><mi>m</mi><mn>2</mn></msub><mo>)</mo><mi>e</mi></msup></math>. An attacker can therefore transform a ciphertext into a related one (doubling a payment amount, say) without knowing the plaintext or the key. A scheme that allows this cannot be secure against an attacker who can get chosen ciphertexts decrypted, the threat model defined in Step 7.</p>
+<div class="diagram">
+<p class="figtitle" id="fig3Title">Figure 3: Malleability with m1 = 42 and m2 = 17 under the worked-example key</p>
+<div class="flow">
+<div class="fbox msg"><span>message m1</span><b id="malM1">42</b><span id="malC1">encrypts to 2557</span></div>
+<div class="farrow" aria-hidden="true">×</div>
+<div class="fbox msg"><span>message m2</span><b id="malM2">17</b><span id="malC2">encrypts to 908</span></div>
+<div class="farrow" aria-hidden="true">=</div>
+<div class="fbox cipher"><span>product of ciphertexts, modulo n</span><b id="malProd">462</b><span>computed without the key</span></div>
+<div class="farrow" aria-hidden="true">→</div>
+<div class="fbox danger"><span>decrypts to</span><b id="malDec">714</b><span id="malCheck">which equals 42 × 17 = 714</span></div>
+</div>
+<div class="sliderrow"><label for="m1Slider">First message m1</label><input type="range" id="m1Slider" min="2" max="60" step="1" value="42" /></div>
+<div class="sliderrow"><label for="m2Slider">Second message m2</label><input type="range" id="m2Slider" min="2" max="60" step="1" value="17" /></div>
+<p class="note">The attacker multiplies two ciphertexts and obtains a valid encryption of the product of the plaintexts. Padding breaks this by making the decrypted block fail its structure check after any such tampering.</p>
+</div>
+<p><strong>Small messages with small exponents.</strong> If <math><msup><mi>m</mi><mi>e</mi></msup></math> is smaller than <math><mi>n</mi></math>, the modulo operation never wraps and the ciphertext is an exact integer power: with <math><mi>e</mi><mo>=</mo><mn>3</mn></math> and <math><mi>m</mi><mo>=</mo><mn>42</mn></math>, the ciphertext is <math><msup><mn>42</mn><mn>3</mn></msup><mo>=</mo><mn>74088</mn></math>, and an ordinary integer cube root recovers 42. Related failures appear when the same message is sent to several recipients with a small exponent (the broadcast attack, solved with the Chinese remainder theorem), and when two messages differ by a known amount under a small exponent (the related-message attack of Franklin and Reiter). All of them exploit the absence of randomization and of a full-size encoded block.</p>
+<p><strong>No integrity.</strong> Nothing in a raw ciphertext detects tampering, and nothing binds it to a context. The fix in every case is the same shape: encode the message into a full-size, randomized, structured block before exponentiating, and check the structure strictly after decryption. That encoding is padding. The first standardized attempt is Step 6.</p>
+</div>
+
+## 6 — PKCS #1 v1.5 encryption padding, and the oracle that broke it
+
+<div class="px">
+<p>PKCS #1 is the RSA standard, maintained by RSA Laboratories and published as RFC 8017 in its version 2.2 form. Its original encryption padding, from version 1.5 of the standard in 1993, builds an encoded block exactly <math><mi>k</mi></math> bytes long, the length of the modulus: a zero byte, a block-type byte <code>0x02</code>, a padding string PS of random nonzero bytes (at least 8 of them), a zero separator byte, then the message. The leading zero byte guarantees the block, read as an integer, is smaller than the modulus. The randomness defeats the dictionary attack, since the same message now encrypts differently every time, and the structure gives decryption something to check.</p>
+<div class="diagram">
+<p class="figtitle" id="fig4Title">Figure 4: PKCS #1 v1.5 block for a 2048-bit key, message of 32 bytes</p>
+<div class="bytebar" id="v15bar" role="img" aria-label="Byte layout of the PKCS number 1 version 1.5 encryption block"></div>
+<div class="legend">
+<span><span class="sw" style="background:var(--math-teal-soft)"></span>fixed header and separator</span>
+<span><span class="sw" style="background:var(--math-orange-soft)"></span>PS: random nonzero bytes</span>
+<span id="v15MsgLegend"><span class="sw" style="background:var(--px-blue-soft)"></span>message</span>
+</div>
+<div class="sliderrow"><label for="v15Slider">Message length in bytes</label><input type="range" id="v15Slider" min="0" max="245" step="1" value="32" /></div>
+<p class="note" id="v15Note"></p>
+</div>
+<table class="formulas">
+<tr><th>Size limits, RFC 8017</th><td>The block is <math><mi>k</mi></math> bytes: 2 header bytes, PS, 1 separator byte, and the message. With PS at least 8 bytes, the message length is at most <math><mi>k</mi><mo>−</mo><mn>11</mn></math> bytes. For a 2048-bit key, <math><mi>k</mi><mo>=</mo><mn>256</mn></math> and the maximum message is <math><mn>256</mn><mo>−</mo><mn>11</mn><mo>=</mo><mn>245</mn></math> bytes, which is the right end of the slider in Figure 4. RSA encryption is therefore used for short values such as symmetric keys, never for bulk data.</td></tr>
+</table>
+<p>What v1.5 did not fix is the interaction between structure checking and error reporting. An <strong>oracle</strong> in this setting is any system that leaks, through an error message, a timing difference, or any observable behaviour, whether a submitted ciphertext decrypts to a correctly structured block. In 1998 Daniel Bleichenbacher showed that such a padding oracle is enough to decrypt an arbitrary v1.5 ciphertext: multiply the target ciphertext by chosen values (the malleability of Step 5), ask the oracle whether each product decrypts to a conforming block, and use the yes and no answers to narrow down the plaintext interval by interval, typically within about a million queries. The attack needs no key and no factoring; it needs only a server that says, in any way, "padding was wrong" as distinct from other failures.</p>
+<div class="diagram">
+<p class="figtitle">Figure 5: The padding oracle answers one bit per query</p>
+<div class="flow">
+<div class="fbox cipher"><span>attacker submits</span><b>modified ciphertext</b><span>target times a chosen factor</span></div>
+<div class="farrow" aria-hidden="true">→</div>
+<div class="fbox public"><span>server decrypts and checks</span><b>0x00 0x02, then nonzero PS?</b><span>structure check only</span></div>
+<div class="farrow" aria-hidden="true">→</div>
+<div class="fbox danger"><span>oracle answer</span><b id="oracleAns">not asked yet</b><span id="oracleWhy">one bit, repeated a million times, is a decryption</span></div>
+</div>
+<div class="btns">
+<button class="btn primary" id="oracleYes">Submit a conforming block</button>
+<button class="btn danger" id="oracleNo">Submit a non-conforming block</button>
+</div>
+<p class="note">A conforming block begins with the bytes 0x00 and 0x02 and has a zero separator after at least 8 nonzero padding bytes. Anything else is non-conforming. Bleichenbacher's attack turns that single distinction into full plaintext recovery.</p>
+</div>
+<p>The lesson was not fully learned. In 2017 the ROBOT attack (Return Of Bleichenbacher's Oracle Threat) found the same oracle alive in TLS implementations from many vendors, nearly twenty years later, through subtle differences in error handling and timing. TLS 1.3 removed RSA key transport entirely, and current guidance treats v1.5 encryption as legacy-only: acceptable to decrypt old data with constant-time, oracle-free handling, not acceptable for new designs. The replacement, designed to resist exactly this class of attack, is OAEP.</p>
+</div>
+
+## 7 — OAEP: mask the message with a seed, mask the seed with the message
+
+<div class="px">
+<p><strong>Chosen-ciphertext security</strong> is the property that an attacker who can get chosen ciphertexts decrypted (everything except the target) still learns nothing about the target plaintext. It is the formal version of "no padding oracle can help", and it is the standard modern encryption must meet. <strong>OAEP</strong>, Optimal Asymmetric Encryption Padding, proposed by Bellare and Rogaway in 1994 and standardized in PKCS #1, was the first RSA padding with a proof of chosen-ciphertext security in the random-oracle model, where hash functions are idealized as perfectly random.</p>
+<p>OAEP is a two-round <strong>Feistel structure</strong>: a construction that splits a block into two halves and alternately masks each half with a function of the other, so that the whole transformation is reversible while every output bit depends on every input bit. The ingredients are a hash function, an optional <strong>label</strong> (context data bound into the encoding, hashed to a value called lHash), a random <strong>seed</strong> of one hash length, and a <strong>mask generation function</strong> (MGF), which stretches a short input into a mask of any needed length; the standard MGF1 hashes its input together with a counter, concatenating outputs until the mask is long enough. Masking means XOR, the bitwise exclusive-or operation, which is its own inverse: XOR with the same mask twice restores the original.</p>
+<div class="diagram">
+<p class="figtitle" id="fig5Title">Figure 6: OAEP encoding, step 1 of 6</p>
+<div class="bytebar" id="oaepBar" role="img" aria-label="Byte layout of the OAEP encoded block"></div>
+<div class="legend">
+<span><span class="sw" style="background:var(--math-teal-soft)"></span>fixed leading byte</span>
+<span id="oaepLegendSeed"><span class="sw" style="background:var(--math-orange-soft)"></span>seed, random and secret</span>
+<span id="oaepLegendDB"><span class="sw" style="background:var(--px-blue-soft)"></span>data block region</span>
+<span id="oaepLegendMasked"><span class="sw" style="background:var(--math-gold-soft)"></span>masked region</span>
+</div>
+<ul class="steplist" id="oaepSteps"></ul>
+<div class="btns">
+<button class="btn primary" id="oaepNext">Next step</button>
+<button class="btn" id="oaepBack">Back</button>
+<button class="btn" id="oaepReset">Reset</button>
+</div>
+<label class="basetoggle"><input type="checkbox" id="oaepDecode" /> Show decoding in reverse instead</label>
+<p class="note" id="oaepNote"></p>
+</div>
+<table class="formulas">
+<tr><th>Size limits, RFC 8017</th><td>With hash output length <math><mi>hLen</mi></math> bytes, the encoded block holds a 1-byte leading zero, the masked seed (<math><mi>hLen</mi></math> bytes), and the masked data block, which itself contains lHash (<math><mi>hLen</mi></math> bytes), zero padding, a <code>0x01</code> separator, and the message. The maximum message length is therefore <math><mi>k</mi><mo>−</mo><mn>2</mn><mi>hLen</mi><mo>−</mo><mn>2</mn></math> bytes. For a 2048-bit key with SHA-256, <math><mi>hLen</mi><mo>=</mo><mn>32</mn></math> and the maximum is <math><mn>256</mn><mo>−</mo><mn>64</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>190</mn></math> bytes. With SHA-1, <math><mi>hLen</mi><mo>=</mo><mn>20</mn></math> and the maximum is <math><mn>256</mn><mo>−</mo><mn>40</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>214</mn></math> bytes. OAEP carries less than v1.5, and buys chosen-ciphertext security with the difference.</td></tr>
+</table>
+<p>Why does OAEP resist the oracle where v1.5 falls? In v1.5, the check examines only the first bytes of the decrypted block, so a modified ciphertext has a reasonable chance of passing, and each pass leaks a usable inequality about the plaintext. In OAEP, the seed and the data block mask each other, so changing any bit of the ciphertext scrambles the entire decoded block, and the final check (lHash must match exactly, padding must be zeros, separator must be present) passes with negligible probability for anything the attacker constructs. There is no gradient of partial correctness for an oracle to leak. Implementations must still decode in constant time and report one undifferentiated error, because the proof assumes the attacker learns nothing beyond accept or reject; Manger's attack of 2001 showed that even a single leaked bit about the leading byte of the OAEP block is exploitable, which is an implementation requirement, not a flaw in the design.</p>
+</div>
+
+## 8 — v1.5 signatures against PSS
+
+<div class="px">
+<p>Signature padding encodes the message digest into a full-size block before the private exponent is applied. The v1.5 signature encoding mirrors the encryption one with two changes: the block type byte is <code>0x01</code>, and the padding string is not random but all <code>0xFF</code> bytes. After the separator comes DigestInfo, a fixed prefix identifying the hash algorithm followed by the digest itself; for SHA-256 the prefix is 19 bytes and the digest 32 bytes, so DigestInfo is <math><mn>19</mn><mo>+</mo><mn>32</mn><mo>=</mo><mn>51</mn></math> bytes. The encoding is deterministic: the same message and key always produce the same signature. Verification must re-encode the expected block and compare it in full; verifiers that parsed loosely and ignored trailing garbage were forged against in practice, which is an implementation failure the deterministic format invites.</p>
+<p><strong>PSS</strong>, the Probabilistic Signature Scheme of Bellare and Rogaway, is the OAEP idea adapted to signatures. A random <strong>salt</strong> (fresh random bytes mixed into the hash input, so each signature differs) is hashed together with the message digest; the resulting hash value H and a masked data block containing the salt form the encoded block, ending with the trailer byte <code>0xBC</code>. Masking uses MGF1 exactly as in OAEP. PSS has a security proof in the random-oracle model, its verification is a recomputation with no parsing ambiguity, and RFC 8017 recommends it for new applications. The salt length is a parameter: common choices are the hash length (32 bytes for SHA-256) or the maximum that fits.</p>
+<div class="diagram">
+<p class="figtitle" id="fig6Title">Figure 7: Signature blocks for a 2048-bit key and SHA-256, PSS salt of 32 bytes</p>
+<p style="font-weight:600;margin-bottom:2px">PKCS #1 v1.5 signature block, deterministic</p>
+<div class="bytebar" id="v15sigBar" role="img" aria-label="Byte layout of the version 1.5 signature block"></div>
+<p style="font-weight:600;margin:14px 0 2px">PSS data block before masking: padding, separator and salt, then H and the trailer</p>
+<div class="bytebar" id="pssDbBar" role="img" aria-label="Byte layout of the PSS data block before masking, followed by the hash and trailer byte"></div>
+<p style="font-weight:600;margin:14px 0 2px">PSS encoded block after masking the data block with MGF1(H)</p>
+<div class="bytebar" id="pssBar" role="img" aria-label="Byte layout of the PSS encoded block after masking"></div>
+<div class="legend">
+<span><span class="sw" style="background:var(--math-teal-soft)"></span>fixed bytes</span>
+<span><span class="sw" style="background:var(--color-code-bg)"></span>padding</span>
+<span><span class="sw" style="background:var(--px-blue-soft)"></span>digest and hash</span>
+<span id="sigLegendSalt"><span class="sw" style="background:var(--math-orange-soft)"></span>salt, random</span>
+<span><span class="sw" style="background:var(--math-gold-soft)"></span>masked block</span>
+</div>
+<div class="sliderrow"><label for="saltSlider">PSS salt length in bytes</label><input type="range" id="saltSlider" min="0" max="222" step="1" value="32" /></div>
+<p class="note" id="saltNote"></p>
+</div>
+<table class="formulas">
+<tr><th>PSS arithmetic, 2048-bit key and SHA-256</th><td>The encoded block is <math><mi>k</mi><mo>=</mo><mn>256</mn></math> bytes: masked data block, then H (<math><mn>32</mn></math> bytes), then the trailer <code>0xBC</code> (1 byte). The data block is therefore <math><mn>256</mn><mo>−</mo><mn>32</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>223</mn></math> bytes, holding zero padding, a <code>0x01</code> separator, and the salt. With a 32-byte salt the zero padding is <math><mn>223</mn><mo>−</mo><mn>1</mn><mo>−</mo><mn>32</mn><mo>=</mo><mn>190</mn></math> bytes, and the largest salt that fits is <math><mn>223</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>222</mn></math> bytes. The v1.5 block beside it holds <math><mn>256</mn><mo>−</mo><mn>3</mn><mo>−</mo><mn>51</mn><mo>=</mo><mn>202</mn></math> bytes of <code>0xFF</code> padding. Note the asymmetry with encryption: v1.5 signatures, verified strictly, have no Bleichenbacher-style oracle, because verification is public and there is no secret decryption to interrogate. They remain widely deployed, with PSS preferred for new work.</td></tr>
+</table>
+</div>
+
+## 9 — Key sizes, speedups, side channels, and the quantum horizon
+
+<div class="px">
+<p><strong>Key size against security.</strong> Factoring algorithms are far better than brute force, so a 2048-bit modulus does not give 2048 bits of security. NIST SP 800-57 rates RSA key sizes by comparable symmetric strength: 2048 bits for about 112 bits of security, 3072 bits for about 128, 7680 bits for about 192, and 15360 bits for about 256. The modulus must grow much faster than the security it buys, which is the fundamental inefficiency of RSA next to elliptic curves, where a 256-bit key reaches the 128-bit level. The public factoring record is RSA-250, an 829-bit (250-digit) modulus factored in 2020 with the general number field sieve at a cost of roughly 2700 core-years. A 2048-bit modulus is far beyond that record, but 1024-bit keys are within reach of a well-resourced attacker and are deprecated everywhere.</p>
+<div class="diagram">
+<p class="figtitle" id="fig7Title">Figure 8: A 3072-bit modulus gives about 128 bits of security</p>
+<div class="bar-row"><span>Modulus size, log scale</span><div class="bar-track"><div class="bar-fill" id="barMod"></div></div><b id="barModVal">3072 bits</b></div>
+<div class="bar-row"><span>Security level</span><div class="bar-track"><div class="bar-fill gold" id="barSec"></div></div><b id="barSecVal">128 bits</b></div>
+<div class="bar-row"><span>Elliptic curve key, same level, log scale</span><div class="bar-track"><div class="bar-fill blue" id="barEc"></div></div><b id="barEcVal">256 bits</b></div>
+<div class="sliderrow"><label for="keySlider">RSA modulus size</label><input type="range" id="keySlider" min="0" max="5" step="1" value="2" /></div>
+<p class="note" id="keyNote"></p>
+</div>
+<p><strong>The exponent 65537.</strong> The standard public exponent is <math><mn>65537</mn><mo>=</mo><msup><mn>2</mn><mn>16</mn></msup><mo>+</mo><mn>1</mn></math>, whose binary form has exactly two 1 bits. Square-and-multiply then needs 16 squarings and 1 multiplication, so public-key operations are fast, while the exponent is large enough to avoid the small-exponent attacks of Step 5. Small exponents such as 3 are faster still but demand flawless padding; 65537 is the conservative default.</p>
+<p><strong>CRT speedup.</strong> Private-key operations use the full-size exponent <math><mi>d</mi></math> and are the slow direction. The Chinese remainder theorem splits the work: compute the result modulo <math><mi>p</mi></math> and modulo <math><mi>q</mi></math> separately, using reduced exponents <math><mi>d</mi><mo> mod </mo><mo>(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo>)</mo></math> and <math><mi>d</mi><mo> mod </mo><mo>(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo>)</mo></math>, then recombine. Each half-size exponentiation costs about one eighth as much as the full one (halving the size cuts multiplication cost roughly fourfold and the number of steps twofold), so the pair costs about one quarter in total: roughly a fourfold speedup. For the worked-example key the CRT parameters are <math><mn>2753</mn><mo> mod </mo><mn>60</mn><mo>=</mo><mn>53</mn></math> and <math><mn>2753</mn><mo> mod </mo><mn>52</mn><mo>=</mo><mn>49</mn></math>, since <math><mn>2753</mn><mo>=</mo><mn>45</mn><mo>×</mo><mn>60</mn><mo>+</mo><mn>53</mn></math> and <math><mn>2753</mn><mo>=</mo><mn>52</mn><mo>×</mo><mn>52</mn><mo>+</mo><mn>49</mn></math>. The hazard is fault attacks: a single glitched half-result, combined with the correct other half, factors the modulus by a greatest-common-divisor computation, so CRT results are verified before release.</p>
+<p><strong>Blinding and side channels.</strong> A <strong>side channel</strong> is information leaked by the implementation rather than the mathematics: timing, power consumption, cache behaviour. Kocher's timing attacks showed that decryption time can leak bits of <math><mi>d</mi></math>. <strong>Blinding</strong> is the standard countermeasure: multiply the ciphertext by <math><msup><mi>r</mi><mi>e</mi></msup></math> for a random <math><mi>r</mi></math> before decrypting, then divide the result by <math><mi>r</mi></math> afterwards, using the malleability of Step 5 defensively so that the value actually exponentiated is randomized and timing reveals nothing about the true input. Constant-time arithmetic completes the defence.</p>
+<p><strong>The quantum horizon.</strong> Shor's algorithm factors in polynomial time on a large fault-tolerant quantum computer, which would break RSA at any key size, along with the elliptic curve schemes of the earlier explainer. No such machine exists yet, and estimates of when one might are uncertain, but data encrypted today can be recorded and decrypted later, so migration to post-quantum schemes (the lattice-based and hash-based families covered earlier in this series) is already under way. RSA's remaining decades will be spent in hybrid constructions and legacy verification, not as the sole line of defence.</p>
+<table class="data">
+<tr><th>Padding mode</th><th>Purpose</th><th>Randomized</th><th>Security notion</th><th>Status today</th></tr>
+<tr><td>None (textbook RSA)</td><td>Encryption and signatures, schematic only</td><td>No</td><td>None: deterministic and malleable</td><td>Never deploy</td></tr>
+<tr><td>PKCS #1 v1.5 encryption</td><td>Encryption</td><td>Yes, random PS</td><td>Not chosen-ciphertext secure: Bleichenbacher and ROBOT oracles</td><td>Legacy decryption only</td></tr>
+<tr><td>OAEP</td><td>Encryption</td><td>Yes, random seed</td><td>Chosen-ciphertext security, proven in the random-oracle model</td><td>Recommended for RSA encryption</td></tr>
+<tr><td>PKCS #1 v1.5 signatures</td><td>Signatures</td><td>No</td><td>Secure when verification compares the full block</td><td>Widely deployed, acceptable</td></tr>
+<tr><td>PSS</td><td>Signatures</td><td>Yes, random salt</td><td>Proven in the random-oracle model</td><td>Recommended for new signatures</td></tr>
+</table>
+<div class="callout"><p><strong>The through-line.</strong> The RSA operation itself has not changed since 1978. Everything that changed is the encoding around it: randomization killed the dictionary attack, structure checks were interrogated by oracles, and the Feistel masking of OAEP and PSS removed the gradient those oracles exploited. Modern RSA is textbook RSA plus padding that was designed against a precise definition of attack, and that pattern, primitive plus proof-shaped encoding, is how most deployed cryptography is built.</p></div>
+<hr />
+
+<footer>Sources: <a href="https://www.rfc-editor.org/info/rfc8017/">RFC 8017</a>, <a href="https://www.rfc-editor.org/info/rfc8017/">PKCS #1 version 2.2</a> (block formats, size limits, MGF1, trailer byte); <a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final">NIST SP 800-57 Part 1 Revision 5</a> (key size to security strength); <a href="https://link.springer.com/chapter/10.1007/BFb0055716?">Bleichenbacher 1998</a> and the <a href="https://eprint.iacr.org/2017/1189">ROBOT report of 2017</a> (padding oracles); <a href="https://link.springer.com/chapter/10.1007/BFb0053428">Bellare and Rogaway 1994</a> and <a href="https://cseweb.ucsd.edu/~mihir/papers/exactsigs.pdf">1996</a> (OAEP and PSS); <a href="https://caramba.inria.fr/rsa250.txt">RSA-250 factorization report, 2020</a> (829-bit record). All worked arithmetic on this page was recomputed and checked, including the key generation example, the square-and-multiply trace, the malleability products, and every byte count.</footer>
+</div>
+
+
+<script set:html={`
+function $(id){return document.getElementById(id)}
+function gcd(a,b){while(b){var t=a%b;a=b;b=t}return a}
+function modpow(base,exp,mod){var r=1%mod,b=base%mod;while(exp>0){if(exp&1)r=(r*b)%mod;b=(b*b)%mod;exp=Math.floor(exp/2)}return r}
+function modinv(a,m){var b=m,x0=0,x1=1;while(a>1){var q=Math.floor(a/b);var t=b;b=a%b;a=t;t=x0;x0=x1-q*x0;x1=t}if(x1<0)x1+=m;return x1}
+
+/* Figure 1: key generation */
+var PRIMES=[11,13,17,19,23,29,31,37,41,43,47,53,59,61];
+function validEs(phi){var out=[];for(var e=3;e<phi&&out.length<60;e+=2){if(gcd(e,phi)===1)out.push(e)}return out}
+function drawKeygen(){
+  var p=PRIMES[+$('pSlider').value], q=PRIMES[+$('qSlider').value];
+  var n=p*q, eslider=$('eSlider');
+  $('kgP').textContent=p; $('kgQ').textContent=q; $('kgN').textContent=n;
+  if(p===q){
+    /* Reject the equal-prime case outright: the totient formula
+       (p-1)(q-1) assumes distinct primes, so presenting an e and d
+       derived from it would show a key that does not decrypt every
+       message. Show the true totient of p squared, no exponents,
+       and disable the e slider until the primes differ again. */
+    var truePhi=p*(p-1);
+    $('fig1Title').textContent='Figure 1: Key generation with p = '+p+' and q = '+q+' (invalid, primes must differ)';
+    $('kgPhi').textContent=truePhi; $('kgE').textContent='invalid'; $('kgD').textContent='invalid';
+    eslider.disabled=true;
+    $('kgNote').textContent='n = '+p+' × '+q+' = '+n+', a perfect square, so this is not a valid RSA key: key generation requires two distinct primes. The formula φ(n) = (p − 1)(q − 1) assumes p ≠ q; here the true totient is φ('+n+') = '+p+' × '+(p-1)+' = '+truePhi+', not '+(p-1)+' × '+(q-1)+' = '+((p-1)*(q-1))+'. Factoring n is just a square root, and decryption would not round-trip messages sharing the factor '+p+', so no public or private exponent is shown. Move either prime slider to a different prime.';
+    return;
+  }
+  eslider.disabled=false;
+  var phi=(p-1)*(q-1), es=validEs(phi);
+  eslider.max=es.length-1;
+  var idx=Math.min(+eslider.value,es.length-1); eslider.value=idx;
+  var e=es[idx], d=modinv(e,phi);
+  $('fig1Title').textContent='Figure 1: Key generation with p = '+p+' and q = '+q;
+  $('kgPhi').textContent=phi; $('kgE').textContent=e; $('kgD').textContent=d;
+  var note='n = '+p+' × '+q+' = '+n+'. φ(n) = '+(p-1)+' × '+(q-1)+' = '+phi+'. ';
+  note+='e = '+e+' is coprime to φ(n) = '+phi+', and d = '+d+' satisfies e × d = '+e+' × '+d+' = '+(e*d)+' = '+Math.floor(e*d/phi)+' × '+phi+' + 1, so e × d ≡ 1 (mod '+phi+'). Public key: ('+n+', '+e+'). Private exponent: '+d+'.';
+  var totalValid=0; for(var cand=3;cand<phi;cand+=2){if(gcd(cand,phi)===1)totalValid++}
+  if(totalValid>es.length)note+=' The e slider offers the first '+es.length+' of the '+totalValid+' valid exponents.';
+  $('kgNote').textContent=note;
+}
+['pSlider','qSlider','eSlider'].forEach(function(id){$(id).addEventListener('input',drawKeygen)});
+
+/* Figure 2: square and multiply */
+var smState={step:0,steps:[]};
+function buildSM(){
+  var m=+$('mSlider').value, e=17, n=3233;
+  var bits=e.toString(2).split('').map(Number);
+  var steps=[], result=1, base=m, lines=[];
+  lines.push('Write the exponent in binary: 17 = 10001, so 17 = 16 + 1. Start with result = 1 and base = '+m+'.');
+  for(var i=bits.length-1;i>=0;i--){
+    var power=Math.pow(2,i);
+    if(bits[bits.length-1-i]===1){
+      var nr=(result*base)%n;
+      lines.push('Bit for '+power+' is 1: result = result × base = '+result+' × '+base+' = '+(result*base)+', modulo '+n+' gives '+nr+'.');
+      result=nr;
+    }else{
+      lines.push('Bit for '+power+' is 0: result stays '+result+'.');
+    }
+    if(i>0){
+      var nb=(base*base)%n;
+      lines.push('Square the base: base = '+base+' × '+base+' = '+(base*base)+', modulo '+n+' gives '+nb+'. This is now m to the power '+Math.pow(2,bits.length-i)+' modulo n.');
+      base=nb;
+    }
+  }
+  lines.push('Done: ciphertext c = '+result+'. Decrypting with d = 2753 gives '+modpow(result,2753,n)+', the original message.');
+  smState.steps=lines; smState.step=0; smState.m=m; smState.c=result;
+  drawSM();
+}
+function drawSM(){
+  $('fig2Title').textContent='Figure 2: Square-and-multiply encrypting m = '+smState.m+' with e = 17, modulo n = 3233, step '+(smState.step+1)+' of '+smState.steps.length;
+  var ul=$('smSteps'); ul.innerHTML='';
+  smState.steps.forEach(function(s,i){
+    var li=document.createElement('li'); li.textContent=s;
+    if(i===smState.step)li.className='on'; else if(i<smState.step)li.className='done';
+    ul.appendChild(li);
+  });
+  $('smBack').disabled=smState.step===0;
+  $('smNext').disabled=smState.step===smState.steps.length-1;
+  $('smReset').disabled=smState.step===0;
+  $('smNote').textContent=smState.step===smState.steps.length-1
+    ? 'Encryption complete: m = '+smState.m+' encrypts to c = '+smState.c+', and raising c to d = 2753 modulo 3233 returns '+smState.m+'.'
+    : 'Each squaring doubles the exponent reached; each 1 bit in the exponent folds the current square into the result. Only about as many squarings as the exponent has bits are ever needed.';
+}
+$('smNext').addEventListener('click',function(){if(smState.step<smState.steps.length-1){smState.step++;drawSM()}});
+$('smBack').addEventListener('click',function(){if(smState.step>0){smState.step--;drawSM()}});
+$('smReset').addEventListener('click',function(){smState.step=0;drawSM()});
+$('mSlider').addEventListener('input',buildSM);
+
+/* Figure 3: malleability */
+function drawMal(){
+  var m1=+$('m1Slider').value, m2=+$('m2Slider').value, e=17, n=3233;
+  var c1=modpow(m1,e,n), c2=modpow(m2,e,n), prod=(c1*c2)%n, dec=modpow(prod,2753,n);
+  $('fig3Title').textContent='Figure 3: Malleability with m1 = '+m1+' and m2 = '+m2+' under the worked-example key';
+  $('malM1').textContent=m1; $('malM2').textContent=m2;
+  $('malC1').textContent='encrypts to '+c1; $('malC2').textContent='encrypts to '+c2;
+  $('malProd').textContent=prod; $('malDec').textContent=dec;
+  $('malCheck').textContent=m1*m2>=n
+    ? 'which equals '+m1+' × '+m2+' = '+(m1*m2)+' reduced modulo '+n
+    : 'which equals '+m1+' × '+m2+' = '+(m1*m2);
+}
+$('m1Slider').addEventListener('input',drawMal);
+$('m2Slider').addEventListener('input',drawMal);
+
+/* byte bar helper */
+function byteBar(el,segs,total){
+  el.innerHTML='';
+  segs.forEach(function(s){
+    var d=document.createElement('div');
+    d.className='seg '+s.cls+(s.hl?' hl':'');
+    d.style.flex='0 0 '+(100*s.bytes/total)+'%';
+    d.textContent=(s.bytes/total>0.045&&!s.noLabel)?s.label:'';
+    d.title=(s.title||s.label)+': '+s.bytes+(s.bytes===1?' byte':' bytes');
+    el.appendChild(d);
+  });
+}
+
+/* Figure 4: v1.5 block */
+function drawV15(){
+  var mLen=+$('v15Slider').value, k=256, ps=k-3-mLen;
+  $('fig4Title').textContent='Figure 4: PKCS #1 v1.5 block for a 2048-bit key, message of '+mLen+(mLen===1?' byte':' bytes');
+  /* In-segment labels are dropped below 32 bytes, where they garble
+     and clip at phone width (the counts stay in the title, the note,
+     the legend, and each segment's title text); a zero-length message
+     segment is omitted entirely and its legend entry dimmed. */
+  var segs=[
+    {label:'0x00',bytes:1,cls:'teal'},{label:'0x02',bytes:1,cls:'teal'},
+    {label:'PS '+ps+' B',title:'PS, random nonzero',noLabel:ps<32,bytes:ps,cls:'orange'},
+    {label:'0x00',bytes:1,cls:'teal'}
+  ];
+  if(mLen>0)segs.push({label:'message '+mLen+' B',title:'message',noLabel:mLen<32,bytes:mLen,cls:'blue'});
+  byteBar($('v15bar'),segs,k);
+  $('v15MsgLegend').style.opacity=mLen>0?'':'0.45';
+  $('v15Note').textContent='PS length = k − 3 − message length = 256 − 3 − '+mLen+' = '+ps+' bytes. '+(ps===8?'This is the minimum: PS must be at least 8 bytes, so the message can grow no further. The maximum message length is k − 11 = 245 bytes.':'PS must stay at least 8 bytes, which caps the message at k − 11 = 245 bytes. Shorter messages simply get more random padding, so the block is always exactly 256 bytes.');
+}
+$('v15Slider').addEventListener('input',drawV15);
+
+/* Figure 5: oracle */
+var oracleQueries=0;
+$('oracleYes').addEventListener('click',function(){
+  oracleQueries++;
+  $('oracleAns').textContent='conforming';
+  $('oracleWhy').textContent='query '+oracleQueries+': the plaintext lies in a known interval, keep narrowing';
+});
+$('oracleNo').addEventListener('click',function(){
+  oracleQueries++;
+  $('oracleAns').textContent='padding error';
+  $('oracleWhy').textContent='query '+oracleQueries+': that interval is excluded, try the next multiplier';
+});
+
+/* Figure 6: OAEP stepper */
+var OAEP_ENC=[
+ 'Hash the label: lHash = H(label), 32 bytes for SHA-256. The label binds the ciphertext to its context; it is often empty.',
+ 'Build the data block DB = lHash, then zero padding, then the separator byte 0x01, then the message. DB is 223 bytes for a 2048-bit key with SHA-256.',
+ 'Choose a fresh random seed of 32 bytes. This seed is the entire source of randomization.',
+ 'Mask the data block: maskedDB = DB XOR MGF1(seed), where MGF1 stretches the seed to 223 bytes of mask.',
+ 'Mask the seed: maskedSeed = seed XOR MGF1(maskedDB), where MGF1 now stretches the masked data block down to 32 bytes.',
+ 'Assemble the encoded block EM = 0x00, then maskedSeed, then maskedDB, and raise it to the public exponent e modulo n. The leading zero byte keeps EM smaller than the modulus.'
+];
+var OAEP_DEC=[
+ 'Decrypt with the private exponent d to recover EM, then split it into the leading zero byte, maskedSeed (32 bytes) and maskedDB (223 bytes).',
+ 'Unmask the seed: seed = maskedSeed XOR MGF1(maskedDB). XOR with the same mask undoes the masking.',
+ 'Unmask the data block: DB = maskedDB XOR MGF1(seed).',
+ 'Check the structure: DB must begin with lHash, followed by zero padding, the separator 0x01, then the message.',
+ 'If any check fails, report one undifferentiated decryption error in constant time. No partial information may leak.',
+ 'If every check passes, output the message. A tampered ciphertext scrambles the whole block, so the checks fail with overwhelming probability.'
+];
+var oaepState={step:0};
+function drawOAEP(){
+  var dec=$('oaepDecode').checked, steps=dec?OAEP_DEC:OAEP_ENC;
+  if(oaepState.step>=steps.length)oaepState.step=steps.length-1;
+  var step=oaepState.step;
+  $('fig5Title').textContent='Figure 6: OAEP '+(dec?'decoding':'encoding')+', step '+(step+1)+' of '+steps.length;
+  /* The bar shows the block as it stands after the current step.
+     Encoding masks DB at step 4 (index 3) and the seed at step 5
+     (index 4); decoding unmasks the seed at step 2 (index 1) and
+     DB at step 3 (index 2), so the gold masked regions give way to
+     the orange seed and blue DB in reverse order. The highlight
+     marks the region the current step acts on, and legend entries
+     dim while their colour is not drawn. */
+  var seedMasked=dec?step<1:step>=4;
+  var dbMasked=dec?step<2:step>=3;
+  var hlSeed=dec?(step===0||step===1):(step===2||step===4||step===5);
+  var hlDB=dec?(step===0||step>=2):(step===0||step===1||step===3||step===5);
+  byteBar($('oaepBar'),[
+    {label:'0x00',bytes:1,cls:'teal'},
+    {label:seedMasked?'maskedSeed':'seed 32 B',title:seedMasked?'maskedSeed':'seed, random and secret',bytes:32,cls:seedMasked?'gold':'orange',hl:hlSeed},
+    {label:dbMasked?'maskedDB 223 B':'DB 223 B',title:dbMasked?'maskedDB':'data block DB',bytes:223,cls:dbMasked?'gold':'blue',hl:hlDB}
+  ],256);
+  $('oaepLegendSeed').style.opacity=seedMasked?'0.45':'';
+  $('oaepLegendDB').style.opacity=dbMasked?'0.45':'';
+  $('oaepLegendMasked').style.opacity=(seedMasked||dbMasked)?'':'0.45';
+  var ul=$('oaepSteps'); ul.innerHTML='';
+  steps.forEach(function(s,i){
+    var li=document.createElement('li'); li.textContent=s;
+    if(i===oaepState.step)li.className='on'; else if(i<oaepState.step)li.className='done';
+    ul.appendChild(li);
+  });
+  $('oaepBack').disabled=oaepState.step===0;
+  $('oaepNext').disabled=oaepState.step===steps.length-1;
+  $('oaepReset').disabled=oaepState.step===0;
+  $('oaepNote').textContent=dec
+    ? 'Decoding runs the Feistel rounds in reverse. The checks at the end are all-or-nothing, which is what starves the padding oracle.'
+    : 'Each half masks the other in turn. Neither the seed nor the message can be recovered from part of the block; the whole 256 bytes must decrypt correctly.';
+}
+$('oaepNext').addEventListener('click',function(){if(oaepState.step<5){oaepState.step++;drawOAEP()}});
+$('oaepBack').addEventListener('click',function(){if(oaepState.step>0)oaepState.step--;drawOAEP()});
+$('oaepReset').addEventListener('click',function(){oaepState.step=0;drawOAEP()});
+$('oaepDecode').addEventListener('change',function(){oaepState.step=0;drawOAEP()});
+
+/* Figure 7: signature padding */
+function drawSig(){
+  var salt=+$('saltSlider').value, k=256;
+  $('fig6Title').textContent='Figure 7: Signature blocks for a 2048-bit key and SHA-256, PSS salt of '+salt+(salt===1?' byte':' bytes');
+  byteBar($('v15sigBar'),[
+    {label:'0x00',bytes:1,cls:'teal'},{label:'0x01',bytes:1,cls:'teal'},
+    {label:'PS, 202 B of 0xFF',bytes:202,cls:'grey'},
+    {label:'0x00',bytes:1,cls:'teal'},
+    {label:'DigestInfo 51 B',bytes:51,cls:'blue'}
+  ],k);
+  var db=223, ps=db-1-salt;
+  /* DB contents before masking: PS zero padding, the 0x01 separator, then the
+     salt. Zero-length parts are omitted entirely so no stray segment or label
+     remains at the extremes; in-segment labels are dropped below 32 bytes,
+     where they would not fit at phone width (the counts stay in the title,
+     this note, and each segment's title text). */
+  var dbSegs=[];
+  if(ps>0)dbSegs.push({label:'PS '+ps+' B',title:'PS, zero padding',noLabel:ps<32,bytes:ps,cls:'grey'});
+  dbSegs.push({label:'0x01 separator',bytes:1,cls:'teal'});
+  if(salt>0)dbSegs.push({label:'salt '+salt+' B',title:'salt, random',noLabel:salt<32,bytes:salt,cls:'orange'});
+  dbSegs.push({label:'H 32 B',bytes:32,cls:'blue'});
+  dbSegs.push({label:'0xBC trailer',bytes:1,cls:'teal'});
+  byteBar($('pssDbBar'),dbSegs,k);
+  byteBar($('pssBar'),[
+    {label:'maskedDB 223 B',bytes:223,cls:'gold'},
+    {label:'H 32 B',bytes:32,cls:'blue'},
+    {label:'0xBC trailer',bytes:1,cls:'teal'}
+  ],k);
+  $('sigLegendSalt').style.opacity=salt>0?'':'0.45';
+  $('saltNote').textContent='In the unmasked data block (upper PSS bar), the zero padding PS is 223 − 1 − '+salt+' = '+ps+(ps===1?' byte':' bytes')+', followed by the 0x01 separator and the '+salt+'-byte salt: every byte added to the salt comes out of the padding, and the block stays 256 bytes. Masking with MGF1(H) then hides that structure inside maskedDB (lower PSS bar), whose size never changes. '+(salt===0?'A zero-length salt makes PSS deterministic in effect and is not recommended.':salt===32?'A salt equal to the hash length, 32 bytes here, is the most common choice.':salt===222?'This is the largest salt that fits: the padding has shrunk to zero, leaving only the separator and the salt.':'The salt could grow to at most 222 bytes, at which point the padding vanishes entirely.');
+}
+$('saltSlider').addEventListener('input',drawSig);
+
+/* Figure 8: key sizes */
+var KEYS=[
+ {bits:1024,sec:80,ec:160,note:'1024 bits, about 80 bits of security. Deprecated: within reach of a well-resourced factoring effort, given the 829-bit public record.'},
+ {bits:2048,sec:112,ec:224,note:'2048 bits, about 112 bits of security. The current minimum in most guidance; NIST phases 112-bit strength out after 2030.'},
+ {bits:3072,sec:128,ec:256,note:'3072 bits, about 128 bits of security, matching AES-128 and a 256-bit elliptic curve key. The recommended size for protection beyond 2030.'},
+ {bits:4096,sec:140,ec:280,note:'4096 bits, roughly 140 bits of security by interpolation between the NIST table entries. A conservative choice, at a noticeable speed cost.'},
+ {bits:7680,sec:192,ec:384,note:'7680 bits, about 192 bits of security, matching AES-192. Rarely used: private-key operations become very slow.'},
+ {bits:15360,sec:256,ec:512,note:'15360 bits, about 256 bits of security, matching AES-256. Almost never deployed; the size itself shows RSA scaling poorly.'}
+];
+function drawKeys(){
+  var k=KEYS[+$('keySlider').value];
+  $('fig7Title').textContent='Figure 8: A '+k.bits+'-bit modulus gives about '+k.sec+' bits of security';
+  $('barMod').style.width=(100*Math.log2(k.bits)/Math.log2(15360))+'%';
+  $('barSec').style.width=(100*k.sec/256)+'%';
+  $('barEc').style.width=(100*Math.log2(k.ec)/Math.log2(15360))+'%';
+  $('barModVal').textContent=k.bits+' bits';
+  $('barSecVal').textContent=k.sec+' bits';
+  $('barEcVal').textContent=k.ec+' bits';
+  $('keyNote').textContent=k.note+' The modulus and elliptic-curve bars use a logarithmic scale so that all sizes fit, while the security bar is linear; on a linear scale the 15360-bit modulus bar would be fifteen times the 1024-bit bar.';
+}
+$('keySlider').addEventListener('input',drawKeys);
+
+drawKeygen(); buildSM(); drawMal(); drawV15(); drawOAEP(); drawSig(); drawKeys();
+`} />
