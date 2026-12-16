@@ -20,9 +20,11 @@ update_date: 2026-12-14
   --px-rbred-soft: #3a1a16;
   --px-blk: #04070a;
   --px-blk-ink: #eef4f7;
+  --px-on-accent: #ffffff;
 }
 :root[data-theme="dark"] {
   --px-blue-soft: #1a2a47;
+  --px-on-accent: #0d1216;
 }
 
 
@@ -233,7 +235,7 @@ update_date: 2026-12-14
 <div class="px">
 <header class="hero">
 <div class="kicker">Post-quantum cryptography: signatures from hashes alone</div>
-<p class="lede">Most signature schemes rest on number theory: factoring, discrete logarithms, lattice problems. Hash-based signatures rest on almost nothing. Take a hash function, a function that maps any input to a short fixed-length output that is easy to compute and hard to invert, and you can build a complete signature scheme out of it: keys, signing, verification, with no other mathematical assumption. The catch is that the natural building block works exactly once. This page follows the full arc of fixes: Lamport one-time signatures, Winternitz chains, Merkle trees that bundle many one-time keys under one root, the stateful schemes LMS and XMSS, the state problem that makes them operationally dangerous, and finally SLH-DSA, the stateless hypertree design standardized as FIPS 205.</p>
+<p class="lede">Most signature schemes rest on number theory: factoring, discrete logarithms, lattice problems. Hash-based signatures rest on almost nothing. Take a hash function, a function that maps any input to a short fixed-length output that is easy to compute and hard to invert, and you can build a complete signature scheme out of it: keys, signing, verification, with no other mathematical assumption. The catch is that the natural building block works exactly once. This page covers the fixes, in order: Lamport one-time signatures, Winternitz chains, Merkle trees that bundle many one-time keys under one root, the stateful schemes LMS and XMSS, the state problem that makes them operationally dangerous, and finally SLH-DSA, the stateless hypertree design standardized as FIPS 205.</p>
 <div class="keybox"><p><strong>The one-sentence idea.</strong> A hash-based signature is a controlled revelation of secret preimages: the public key publishes hashes of secrets, signing reveals selected secrets, and verification hashes what was revealed and checks it against the public key, so forging means inverting the hash function.</p></div>
 <p style="margin-top:18px">Colour code used throughout: <span style="color:var(--math-orange);font-weight:600">secret values are orange</span>, <span style="color:var(--math-teal);font-weight:600">public values are teal</span>, <span style="color:var(--math-blue);font-weight:600">hashes and tree nodes are blue</span>, <span style="color:var(--math-gold);font-weight:600">signatures are gold</span>, and <span style="color:var(--math-red);font-weight:600">danger and key reuse are red</span>.</p>
 </header>
@@ -437,7 +439,7 @@ update_date: 2026-12-14
 </div>
 <p class="figcap"><strong>Reading the bars.</strong> Bar length is proportional to the logarithm of the signature size, so equal length differences mean equal size ratios. LMS and XMSS entries use 32-byte hash outputs at tree height 10 (LMS at w = 8); at the 192 and 256 levels the stateful entries keep n = 32, which is the common deployment choice, while SLH-DSA moves to its larger parameter sets. Ed25519 (64 bytes, not post-quantum) is included as a scale reference.</p>
 </div>
-<p>The pattern across the whole arc is a single trade being renegotiated. Lamport spends size to buy simplicity. Winternitz spends computation to buy size back. Merkle trees spend key-generation time and a counter to turn one-time keys into a durable public key. LMS and XMSS spend operational discipline to keep signatures near 1.5 to 2.5 kilobytes. SLH-DSA spends signature size, 7,856 bytes at best and up to 49,856, to buy back the freedom from state. None of them spends assumption strength: every step rests on the hash function alone.</p>
+<p>The pattern across the schemes covered here is a single trade being renegotiated. Lamport spends size to buy simplicity. Winternitz spends computation to buy size back. Merkle trees spend key-generation time and a counter to turn one-time keys into a durable public key. LMS and XMSS spend operational discipline to keep signatures near 1.5 to 2.5 kilobytes. SLH-DSA spends signature size, 7,856 bytes at best and up to 49,856, to buy back the freedom from state. None of them spends assumption strength: every step rests on the hash function alone.</p>
 <p>That is where hash-based signatures sit next to the lattice-based ML-DSA of the earlier explainer. ML-DSA signatures are about 2.4 to 4.6 kilobytes with fast signing and no state, but security rests on lattice problems that are younger and more structured. SLH-DSA is the hedge: slower and larger, in exchange for the oldest, thinnest assumption in post-quantum cryptography. When a signature must still verify in thirty years, on a firmware image or a root certificate, and the signer can be locked in an HSM, LMS or XMSS gives that assurance cheaply. When signing must happen everywhere, with backups and replicas and no counter discipline, SLH-DSA gives it at the price of size. Either way, the foundation is the same preimage resistance Lamport used in 1979.</p>
 <hr />
 
